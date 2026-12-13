@@ -2,6 +2,10 @@
 
 ## Phase 02 · design system and motion architecture
 
+### CI lint fix
+
+ESLint now excludes only the immutable `docs/cosmos/phase-01/grazing/` archive through a directory-specific ignore. Production lint rules were retained. Lint, production build, 36 unit tests and eight Chrome regression tests passed. All five archived source files matched their recorded SHA-256 checksums, and the archive matched the branch HEAD.
+
 ### Mobile LCP follow-up · ready for review
 
 The production build now renders the existing React tree to HTML with Vite and React DOM at build time. The browser hydrates that markup, attaching interactions to the existing content. Development keeps the client entry for an empty root. The server snapshot starts with motion disabled and the browser reads the real system and saved preferences during hydration. The visual CSS asset hash stayed identical. The server bundle stays under node_modules.

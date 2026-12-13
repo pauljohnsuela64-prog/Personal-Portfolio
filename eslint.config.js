@@ -6,6 +6,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'test-results'] },
+  // The approved prototype is an immutable, checksummed archive.
+  { ignores: ['docs/cosmos/phase-01/grazing/**'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
