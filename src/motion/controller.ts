@@ -8,6 +8,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   const signal = events.signal
   let frame = 0
   let previous = 0
+  let drawn = 0
   let elapsed = 0
   let lastScroll = window.scrollY
   let velocity = 0
@@ -75,13 +76,16 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     const travel = (scrollY - lastScroll) / (innerHeight * Math.max(delta, .016))
     velocity += (clamp(travel, -1, 1) - velocity) * ease
     lastScroll = scrollY
+    const moving = Math.abs(velocity) + Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > .002
+    if (host.dataset.renderer === 'static') return
+    schedule()
+    // Subtle idle drift needs fewer draws than direct manipulation.
+    if (!moving && now - drawn < 50 && drawn) return
+    drawn = now
     renderer.render({
       ...scene, width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
       delta, elapsed, velocity, pointer, quality, reducedMotion: reduced,
     })
-    if (Math.abs(velocity) + Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > .002) {
-      schedule()
-    } else previous = 0
   }
 
   function refresh() {
@@ -113,7 +117,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   }
   document.addEventListener('visibilitychange', () => {
     cancelAnimationFrame(frame)
-    frame = previous = 0
+    frame = previous = drawn = velocity = 0
     lastScroll = scrollY
     refresh()
   }, { signal })

@@ -135,3 +135,39 @@ The approval-linked Grazing lab source is archived with its SHA-256 manifest and
 - Original Grazing shader archive verified: five SHA-256 checks passed.
 - Physical-device testing remains outstanding.
 - Phase 03 authorized.
+
+## Phase 03 — procedural background engine (2026-12-13, owner review pending)
+
+The fixed field shares one seed and one controller across all six sections. Depth changes the pointer displacement, scroll travel and signed trail length. Scene colors ease between registry entries. The same particle data drives WebGL2 point sprites or Canvas2D after context loss. Canvas2D has sharper stars and simpler tails. The CSS field remains if both contexts fail or motion is off. Hidden tabs cancel scheduling and reset velocity. Idle draws are capped at 20 Hz, while interactions use the controller's frame cadence. Quality controls particle count and backing resolution.
+
+The first render had isolated circular dust patches and faint highlights. Broader, softer, warped dust and brighter near stars keep the name clear. The Phase 02 hero study is unchanged. All five Grazing SHA-256 checks passed with no archive diff. No Phase 04 art, new dependencies or content changes.
+
+### Production preview evidence
+
+Local evidence directory under the Codex visualization root for 2026/12/13, session 01a26dd8-ded6-7542-a852-d3da678251a8/phase03. See draft.png, 1440.png, 390.png, 960.png (forced Canvas2D), about1440.png and about390.png (18% scroll), 1440.webm and 390.webm (forward/reverse), benchmark.mjs and phase03-metrics.json.
+
+Three visible cold-cache headless Chrome 158 runs per main viewport, same Phase 02 wheel sequence and mobile menu tap. Windows host lists RTX 4060 Laptop and Intel UHD, active adapter and power mode unverified. Mobile uses 4× CPU slowdown, 150 ms latency, 200000/93750 bytes/s down/up. Recording was separate. Values are medians of per-run statistics. Interval samples are browser animation callbacks during the scenario, not GPU presentation times.
+
+| Viewport | Mean / median interval (ms) | p95 ms (range) | Over 25 ms | LCP ms (range) |
+| --- | --- | --- | --- | --- |
+| 1440×900 DPR 1 | 9.57 / 8.7 | 14.5 (14.2–14.5) | 0% | 312 (304–2252) |
+| 390×844 DPR 2 | 12.98 / 9.9 | 22.3 (20.9–22.6) | 3.65% | 2320 (2168–2336) |
+
+Both targets met, but mobile has less margin than Phase 02 (1724 ms LCP, 20.4 ms p95). Menu tap event duration proxy 208–288 ms exceeds 200 ms. Check on a real phone before drawing conclusions about INP. CLS 0, initial transfer 90,601 bytes, entry JS 78.65 kB gzip. Raw data includes heap estimates and elapsed time. No axe violations or horizontal overflow in sampled views. Build, privacy, lint, 39 unit tests and 10 Chrome tests passed. Codebase Memory transport closed, verified directly.
+
+### Owner acceptance
+
+- [ ] Inspect star brightness, haze and text contrast on desktop and phone. Compare the Canvas2D view.
+- [ ] Move the pointer, scroll quickly in both directions, then stop. Check trail decay and continuous color changes.
+- [ ] Check keyboard anchor navigation, touch menu latency, motion toggle, OS reduced motion and tab resume on physical hardware including Safari.
+- [ ] Record owner decision before advancing. No publication.
+
+## Phase 03 approval
+
+- Procedural cosmic background engine approved.
+- All manual acceptance checks passed.
+- Mobile LCP: 2,320 ms.
+- Mobile p95 frame interval: 22.3 ms.
+- Original Grazing shader archive preserved.
+- Physical-device verification remains outstanding.
+- Phase 04 authorized.
