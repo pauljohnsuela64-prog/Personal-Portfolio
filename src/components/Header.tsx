@@ -8,7 +8,7 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
-  const activeId = useActiveSection()
+  const { activeId, host, disabled, reduced, toggleMotion } = useActiveSection()
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 64rem)')
@@ -57,23 +57,29 @@ export function Header() {
   ))
 
   return (
-    <header className="site-header" ref={header} onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
-    }}>
-      <Container className="header-inner">
-        <a className="brand" href="#home" onClick={() => navigate('home')} aria-label="Portfolio home">
-          <span className="brand-mark" aria-hidden="true">/</span>
-          <span>PORTFOLIO<span className="brand-dot">.</span></span>
-        </a>
-        <nav className="desktop-navigation" aria-label="Primary"><ul>{links}</ul></nav>
-        <Button variant="secondary" className="menu-toggle" ref={toggle}
-          aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>
-          Menu <span aria-hidden="true">{open ? '−' : '+'}</span>
-        </Button>
-        <nav id="mobile-navigation" className="mobile-navigation" aria-label="Mobile" hidden={!open}>
-          <ul>{links}</ul>
-        </nav>
-      </Container>
-    </header>
+    <>
+      <div className="cosmos-field" aria-hidden="true" ref={host} />
+      <header className="site-header" ref={header} onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}>
+        <Container className="header-inner">
+          <a className="brand" href="#home" onClick={() => navigate('home')} aria-label="COSMOS home">
+            COSMOS
+          </a>
+          <nav className="desktop-navigation" aria-label="Primary"><ul>{links}</ul></nav>
+          <button className="motion-toggle" aria-pressed={!disabled}
+            disabled={reduced} onClick={toggleMotion} title={reduced ? 'Reduced motion enabled by your system' : undefined}>
+            Motion {disabled ? 'off' : 'on'}
+          </button>
+          <Button variant="secondary" className="menu-toggle" ref={toggle}
+            aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>
+            Menu <span aria-hidden="true">{open ? '−' : '+'}</span>
+          </Button>
+          <nav id="mobile-navigation" className="mobile-navigation" aria-label="Mobile" hidden={!open}>
+            <ul>{links}</ul>
+          </nav>
+        </Container>
+      </header>
+    </>
   )
 }

@@ -1,5 +1,54 @@
 # COSMOS · 13 December 2026
 
+## Phase 02 · design system and motion architecture
+
+### CI lint fix
+
+ESLint now excludes only the immutable `docs/cosmos/phase-01/grazing/` archive through a directory-specific ignore. Production lint rules were retained. Lint, production build, 36 unit tests and eight Chrome regression tests passed. All five archived source files matched their recorded SHA-256 checksums, and the archive matched the branch HEAD.
+
+### Mobile LCP follow-up · ready for review
+
+The production build now renders the existing React tree to HTML with Vite and React DOM at build time. The browser hydrates that markup, attaching interactions to the existing content. Development keeps the client entry for an empty root. The server snapshot starts with motion disabled and the browser reads the real system and saved preferences during hydration. The visual CSS asset hash stayed identical. The server bundle stays under node_modules.
+
+The initial document previously contained an empty root. The repeated mobile probe observed the hero paragraph as LCP, heading insertion at 2600–2762 ms, and 1297–1540 ms main-thread tasks just before insertion. Reduced motion still took 2672 ms. The canvas appeared after the LCP candidate and no web fonts loaded. After prerendering the heading appeared at 297–321 ms. The longest observed task in the new probe was 304 ms. The new browser regression check blocks the application script and verifies the heading, introduction and Projects link. It failed before the change and passed afterward.
+
+Matched production preview results supersede the initial measurements below. Three cache-disabled runs per profile, same CPU and network settings. Mobile LCP improved 41% from 2936 to 1724 ms. All three matched mobile runs met 2500 ms. Initial transfer rose from 82.4 to 87.0 KiB. Entry JS is 77.20 kB gzip.
+
+| View | LCP median and range, ms | p95 interval median and range, ms | CLS |
+| --- | --- | --- | --- |
+| 1440×900 | 284 (196–2540) | 6.3 (6.3–13.6) | 0 |
+| 390×844 | 1724 (1644–1884) | 20.4 (16.8–23.2) | 0 |
+
+An independent mobile-first diagnostic recorded 3272, 1732 and 1892 ms with motion enabled. First-run variability remains, including the first desktop sample above. These are local lab measurements. Physical devices, Safari and field metrics remain open. See phase02/phase02-metrics.json, before-lcp.json and after-lcp.json in the evidence directory. Build, lint, privacy, 36 unit tests and 8 Chrome tests including axe passed. Codebase Memory list_projects and index_status both reported Transport closed. Phase 03 awaits owner approval.
+
+Owner approved Event Horizon — Grazing without a portrait. Phase 02 is implemented for review on `feat/cosmos-phase-02`, based on `bf9e9f2`. This decision supersedes the historical recommendations below. The Phase 01 artwork remains in the lab. The current static silhouette and ambient gradient demonstrate the composition and motion policy. Phase 03 starfield work and Phase 04 hero choreography await acceptance.
+
+- `src/styles/index.css` defines void, midnight, indigo, ice, amber and text colors, editorial display and system body type, responsive gutters, gaps, section rhythm, focus and motion-off behavior. Installed font stacks keep the design local. Header and layout retain native section links. Hero uses the profile name, professional title, introduction and existing actions. The portrait preload and visible portrait were removed. Original files and existing social metadata are retained.
+- `src/motion/scenes.ts` derives six ordered scenes from navigation. Local progress runs from zero to one between measured anchors. The last quarter supplies a continuous blend value. The renderer receives page progress, current and next scene, signed velocity, elapsed and delta seconds, pointer, viewport, DPR and quality. Reverse scrolling uses the same calculation.
+- `src/motion/controller.ts` owns the sole frame scheduler. Input wakes it, motion settles, and hidden pages pause. A resize observer invalidates measurements after filtering or reflow. Frame deltas cap at 50 ms. Eight consecutive intervals over 25 ms lower resolution. Recovery takes 120 intervals below 19 ms. The backing store caps at 1.2 million pixels. Mobile starts at 80% scale.
+- `src/motion/renderer.ts` paints the ambient light using WebGL2 after the first paint. Initialization failure or context loss uses a fresh Canvas2D surface. CSS supplies the static layout. The header preference persists locally when storage is available. System reduced motion takes priority. Disabling motion removes the canvas and retains active navigation. Teardown aborts listeners, disconnects observers, cancels queued frames and releases program resources.
+
+### Verification
+
+TypeScript/Vite build, lint, privacy check, 36 unit tests and 8 Chrome browser tests passed. Automated axe checks at 1280 and 375 px passed after correcting the visible and accessible names of the wordmark and motion button. Extra preview checks covered 320, 390, 640 and 1440 px widths, saved motion-off state and forced WebGL context loss. No dependencies added. Codebase Memory MCP returned a closed transport, so source and test inspection supplied the current structural checks.
+
+Local production preview, Chrome, three cache-disabled runs each plus one laptop capture. Desktop DPR 1. Mobile DPR 2, 4× CPU slowdown, 150 ms latency, 1.6 Mb/s download. Values below are medians with ranges. Frame intervals measure requestAnimationFrame callbacks during the scripted input scenario. Raw data and screenshots are in phase02/review.html and phase02/phase02-metrics.json beside the lab.
+
+| View | LCP in ms | p95 interval in ms | CLS | Initial transfer |
+| --- | --- | --- | --- | --- |
+| 1440×900 | 348 (308–2240) | 13.4 (12.8–14.5) | 0 | 82.4 KiB |
+| 390×844 | 2936 (2656–3064) | 20.1 (19.4–20.9) | 0 | 82.4 KiB |
+
+Before prerendering, entry JS was 76.97 kB gzip and mobile LCP exceeded 2.5 s by 436 ms. Deferring context allocation alone did not resolve the miss.
+
+### Owner acceptance
+
+- [ ] Compare the desktop, laptop and phone captures for identity, readable copy and Grazing composition.
+- [ ] Check skip link, mobile menu, keyboard focus, section hashes and back navigation at 200% zoom.
+- [ ] Confirm project filters, internship and education copy, GitHub contact and private résumé boundaries.
+- [ ] Try motion off, reload and system reduced motion. Check touch scrolling and still backgrounds on a phone.
+- [ ] Review the updated LCP results and remaining first-run variability before deciding on Phase 03.
+
 ## Reopened Phase 01 · portrait-free angles
 
 Open angles.html beside review.html. Grazing (8) and Inclined (9) use original GLSL with distinct projected apertures, opposing tilt and asymmetric illumination. Both omit the portrait. The archived asset matches the original SHA-256. The first pass showed a rear stripe across the shadow and excess light behind the name. Revised occlusion, larger noise-driven eddies, thinner arcs and a wider dark text area addressed these. Deflection fades to zero beyond 2.8 shadow radii. Scroll changes disk opening and tilt while ambient flow continues.
@@ -65,6 +114,8 @@ Learning summary for review — a single normalized scroll position makes revers
 
 ## Final Phase 01 approval
 
+The approval-linked Grazing lab source is archived with its SHA-256 manifest and Phase 03–04 integration plan in [docs/cosmos/phase-01/grazing](cosmos/phase-01/grazing/README.md).
+
 - Status: APPROVED.
 - Selected hero: Event Horizon — Grazing.
 - Portrait removed from the redesigned portfolio.
@@ -75,3 +126,12 @@ Learning summary for review — a single normalized scroll position makes revers
 - Existing portfolio content and production deployment preserved.
 - Physical-device performance and Safari verification remain outstanding.
 - Phase 02 authorized: design system and animation architecture.
+
+## Phase 02 approval
+
+- Design system and animation architecture approved.
+- Mobile median LCP improved to 1.724 seconds.
+- Automated and manual acceptance checks passed.
+- Original Grazing shader archive verified: five SHA-256 checks passed.
+- Physical-device testing remains outstanding.
+- Phase 03 authorized.

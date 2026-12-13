@@ -1,0 +1,17 @@
+article{left:6%;top:49%}
+h1{font-size:min(11.3vw,17svh);letter-spacing:-.065em;line-height:.88}
+h1 span{margin-left:.25em}
+p{color:#dddce1;line-height:1.42;margin:2.3em 0 1.35em}
+article a{border-color:#907f75}
+header,footer{color:#eee8e2}
+@media(max-width:700px){
+article{top:14%}
+h1{font-size:min(19.3vw,9.3svh)}
+p{margin:1.1em 0 .45em}
+footer{bottom:2.5%}
+}
+@media(max-height:550px){
+article{top:22%;transform:none}
+h1{font-size:12svh}
+p{margin:.6em 0}
+}

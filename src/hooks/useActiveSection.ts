@@ -1,40 +1,44 @@
-import { useEffect, useState } from 'react'
-import { sectionNames } from '../content/navigation'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { startMotion } from '../motion/controller'
+
+const preference = '(prefers-reduced-motion: reduce)'
+
+function subscribeToMotion(change: () => void) {
+  const query = window.matchMedia(preference)
+  query.addEventListener('change', change)
+  return () => query.removeEventListener('change', change)
+}
+
+function readPaused() {
+  if (typeof window === 'undefined') return false
+  try { return window.localStorage.getItem('cosmos.motion') === 'off' }
+  catch { return false }
+}
 
 export function useActiveSection() {
+  const host = useRef<HTMLDivElement>(null)
   const [activeId, setActiveId] = useState('home')
+  // The build and the first hydration render agree on a motion-free page.
+  const reduced = useSyncExternalStore(subscribeToMotion, () => window.matchMedia(preference).matches, () => true)
+  const [paused, setPaused] = useState(readPaused)
+  const disabled = reduced || paused
 
-  useEffect(() => {
-    const sections = sectionNames.map((name) => document.getElementById(name.toLowerCase()))
-    let frame = 0
-    function update() {
-      const headerOffset = (document.querySelector('header')?.getBoundingClientRect().height ?? 88) + 24
-      const anchorOffset = Number.parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0
-      const offset = Math.max(headerOffset, anchorOffset) + 2
-      let current = 'home'
-      for (const section of sections) {
-        const rect = section?.getBoundingClientRect()
-        if (section && rect && rect.height > 0 && rect.top <= offset) current = section.id
-      }
-      const height = document.documentElement.scrollHeight
-      if (window.scrollY > 0 && height > window.innerHeight && window.scrollY + window.innerHeight >= height - 2) current = 'contact'
-      setActiveId(current)
-    }
-    function schedule() {
-      if (frame) return
-      frame = window.requestAnimationFrame(() => { frame = 0; update() })
-    }
-    schedule()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    window.addEventListener('hashchange', schedule)
+  useLayoutEffect(() => {
+    if (!host.current) return
+    const root = document.documentElement
+    root.toggleAttribute('data-motion-off', disabled)
+    const stop = startMotion(host.current, disabled, setActiveId)
     return () => {
-      window.cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      window.removeEventListener('hashchange', schedule)
+      stop()
+      root.removeAttribute('data-motion-off')
     }
-  }, [])
+  }, [disabled])
 
-  return activeId
+  function toggleMotion() {
+    setPaused(!paused)
+    try { localStorage.setItem('cosmos.motion', paused ? 'on' : 'off') }
+    catch { /* The current session still honors the control. */ }
+  }
+
+  return { activeId, host, disabled, reduced, toggleMotion }
 }

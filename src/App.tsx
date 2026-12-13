@@ -2,7 +2,6 @@ import { ButtonLink } from './components/Button'
 import { Container } from './components/Container'
 import { Header } from './components/Header'
 import { SectionHeading } from './components/SectionHeading'
-import { ProfilePortrait } from './components/ProfilePortrait'
 import { profile } from './content/profile'
 import { Skills } from './components/Skills'
 import { Projects } from './components/Projects'
@@ -14,6 +13,7 @@ import { useScrollReveal } from './hooks/useScrollReveal'
 
 export default function App() {
   useScrollReveal()
+  const nameParts = profile.name.split(' ')
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -23,9 +23,9 @@ export default function App() {
           <Container>
             <div className="hero-layout">
               <div className="hero-content">
-                <p className="eyebrow"><span aria-hidden="true" />AI &amp; Technology</p>
-                <p className="hero-greeting">Hello, I’m</p>
-                <h1 id="home-heading">{profile.name}</h1>
+                <h1 id="home-heading">{nameParts.slice(0, 2).join(' ')}{' '}
+                  <em>{nameParts.slice(2).join(' ')}</em>
+                </h1>
                 <p className="hero-title">{profile.title}</p>
                 <p className="hero-description">{profile.introduction}</p>
                 <div className="hero-actions">
@@ -35,9 +35,9 @@ export default function App() {
                   <ResumeDownload />
                 </div>
               </div>
-              <ProfilePortrait />
+              <div className="grazing-light" aria-hidden="true" />
             </div>
-            <div className="hero-footnote" aria-hidden="true"><span>01 / EXPLORATION</span><span>BUILT ON CURIOSITY</span></div>
+            <a className="hero-footnote" href="#about">Explore <span aria-hidden="true">↓</span></a>
           </Container>
         </section>
         <Container>
