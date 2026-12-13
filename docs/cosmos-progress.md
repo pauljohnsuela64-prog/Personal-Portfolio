@@ -62,3 +62,16 @@ All measured CLS values were zero. Corona exceeded 25 ms at p95 in one mobile ru
 Build, lint and 34 existing unit tests passed. The isolated build restored baseline JS and CSS hashes. Browser checks at 320px covered pointer state and pixel change, full progress and reverse, stable motion-off pixels, overflow and forced WebGL loss. Gallery includes desktop/mobile videos and five checkpoints plus stills at all three widths. Recordings are scripted smooth scroll with pointer movement. Actual device touch, Safari, manual zoom and contrast review, Lighthouse, field INP, GPU memory, and deployed CSP remain open. Recheck these before release. Owner chooses the direction before any integration.
 
 Learning summary for review — a single normalized scroll position makes reverse motion predictable. Comparing frame-time ranges exposed a slow Corona run that the median alone concealed.
+
+## Final Phase 01 approval
+
+- Status: APPROVED.
+- Selected hero: Event Horizon — Grazing.
+- Portrait removed from the redesigned portfolio.
+- Original portrait asset preserved.
+- Approved palette: deep black, midnight blue, warm ivory and amber.
+- Original procedural GLSL graphics retained.
+- No 3D models or static black hole backgrounds.
+- Existing portfolio content and production deployment preserved.
+- Physical-device performance and Safari verification remain outstanding.
+- Phase 02 authorized: design system and animation architecture.
