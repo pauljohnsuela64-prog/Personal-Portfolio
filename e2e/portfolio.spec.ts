@@ -3,6 +3,25 @@ import AxeBuilder from '@axe-core/playwright'
 
 test.beforeEach(async ({ page }) => { await page.goto('/') })
 
+test('coordinates motion, saved preferences and live reduced motion changes', async ({ page }) => {
+  const motion = page.getByRole('button', { name: 'Motion' })
+  const field = page.locator('.cosmos-field')
+  await expect(motion).toBeDisabled()
+  await expect(field.locator('canvas')).toHaveCount(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(field.locator('canvas')).toHaveCount(1)
+  await motion.press('Space')
+  await page.reload()
+  await expect(motion).toHaveAttribute('aria-pressed', 'false')
+  await expect(field.locator('canvas')).toHaveCount(0)
+  await motion.click()
+  await page.goto('/#projects')
+  await expect(field).toHaveAttribute('data-scene', 'projects')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(field.locator('canvas')).toHaveCount(0)
+  await expect(page.locator('#project-results article')).toHaveCount(8)
+})
+
 test('keyboard skip link and desktop section navigation', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: /skip to content/i })).toBeFocused()
@@ -20,8 +39,11 @@ test('dark palette before React under a light OS preference and strict CSP', asy
   const response = await page.reload()
   expect(response?.headers()['content-security-policy']).toMatch(/script-src 'self';/)
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(10, 16, 32)')
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(3, 4, 10)')
   await expect(page.locator('script:not([src])')).toHaveCount(0)
+  await expect(page.locator('#home-heading')).toBeVisible()
+  await expect(page.locator('.hero-description')).toContainText('Exploring software development')
+  await expect(page.locator('#home a[href="#projects"]')).toBeVisible()
 })
 
 test('project filtering updates cards and count', async ({ page }) => {

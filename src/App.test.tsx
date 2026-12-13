@@ -47,13 +47,14 @@ describe('portfolio navigation', () => {
     expect(screen.queryByText('Content coming soon')).not.toBeInTheDocument()
   })
 
-  it('uses the supplied profile photo with an accessible initials fallback on error', () => {
+  it('keeps the hero portrait-free and supports a motion preference', () => {
     render(<App />)
-    const portrait = screen.getByRole('img', { name: 'Portrait of Paul John A. Suela' })
-    expect(portrait).toHaveAttribute('src', '/images/professional-480.jpg')
-    fireEvent.error(portrait)
-    expect(screen.getByRole('img', { name: 'Paul John A. Suela — initials' })).toHaveTextContent('PJS')
-    expect(screen.queryByRole('img', { name: 'Portrait of Paul John A. Suela' })).not.toBeInTheDocument()
+    expect(document.querySelector('#home img')).toBeNull()
+    const toggle = screen.getByRole('button', { name: 'Motion on' })
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(document.documentElement).toHaveAttribute('data-motion-off')
+    fireEvent.click(toggle)
   })
 
   it('offers only the approved GitHub contact channel and no unapproved resume link or form', () => {

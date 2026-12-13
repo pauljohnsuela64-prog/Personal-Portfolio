@@ -1,0 +1,43 @@
+import { sectionNames } from '../content/navigation'
+
+export const scenes = sectionNames.map(name => ({
+  id: name.toLowerCase(),
+  label: name,
+}))
+
+export function clamp(value: number, min = 0, max = 1) {
+  return Math.max(min, Math.min(max, value))
+}
+
+export function locateScene(starts: number[], scroll: number, end: number) {
+  let index = 0
+  while (index + 1 < starts.length && scroll >= starts[index + 1]) index++
+  if (scroll > 0 && scroll >= end - 2) index = starts.length - 1
+  const start = starts[index]
+  const stop = starts[index + 1] ?? end
+  const progress = stop <= start ? 1 : clamp((scroll - start) / (stop - start))
+  return {
+    active: scenes[index].id,
+    next: (scenes[index + 1] ?? scenes[index]).id,
+    progress,
+    mix: clamp((progress - .75) * 4),
+    pageProgress: clamp(scroll / Math.max(1, end)),
+  }
+}
+
+export type MotionFrame = ReturnType<typeof locateScene> & {
+  width: number
+  height: number
+  dpr: number
+  quality: number
+  reducedMotion: boolean
+  delta: number
+  elapsed: number
+  velocity: number
+  pointer: { x: number; y: number }
+}
+
+export interface Renderer {
+  render(frame: MotionFrame): void
+  dispose(): void
+}
