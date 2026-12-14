@@ -1,9 +1,14 @@
-import type { MotionFrame, Renderer } from './scenes'
+import fragment from './grazing.glsl?raw'
+import { clamp, type MotionFrame, type Renderer } from './scenes'
 import { createField, environment, stride } from './field'
 
 function createGL(canvas: HTMLCanvasElement, data: Float32Array) {
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false })
   if (!gl) return
+  return createPasses(gl, canvas, data)
+}
+
+function link(gl: WebGL2RenderingContext, vertex: string, pixel: string) {
   const program = gl.createProgram()
   if (!program) return
   const attach = (type: number, source: string) => {
@@ -14,21 +19,33 @@ function createGL(canvas: HTMLCanvasElement, data: Float32Array) {
     gl.attachShader(program, stage)
     gl.deleteShader(stage)
   }
-  attach(gl.VERTEX_SHADER, `#version 300 es
+  attach(gl.VERTEX_SHADER, vertex)
+  attach(gl.FRAGMENT_SHADER, pixel)
+  gl.linkProgram(program)
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program
+  gl.deleteProgram(program)
+}
+
+function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, data: Float32Array) {
+  const program = link(gl, `#version 300 es
     layout(location=0) in vec4 particle;
     layout(location=1) in vec2 light;
     uniform vec3 viewport;
+    uniform vec3 warp;
+    out vec2 axis;
     out vec4 sprite;
     void main() {
-      float tail = particle.w;
+      vec2 radial = particle.xy - warp.xy;
+      axis = normalize(mix(vec2(0.,1.), radial / max(length(radial),1.), warp.z) + vec2(.0001,0.));
+      float tail = particle.w * (1. + 2.5 * warp.z);
       float diameter = max(particle.z, 1.6 / viewport.z);
-      vec2 center = particle.xy + vec2(0., tail * .5);
+      vec2 center = particle.xy + axis * tail * .5;
       gl_Position = vec4((center / viewport.xy * 2. - 1.) * vec2(1., -1.), 0., 1.);
       gl_PointSize = (diameter + abs(tail)) * viewport.z;
       sprite = vec4(tail / diameter, light, particle.z / diameter);
-    }`)
-  attach(gl.FRAGMENT_SHADER, `#version 300 es
+    }`, `#version 300 es
     precision mediump float;
+    in vec2 axis;
     in vec4 sprite;
     uniform vec3 tone;
     out vec4 color;
@@ -42,7 +59,7 @@ function createGL(canvas: HTMLCanvasElement, data: Float32Array) {
         tint = tone;
       } else {
         float tail = sprite.x;
-        p *= 1. + abs(tail);
+        p = vec2(dot(p, vec2(axis.y,-axis.x)), dot(p,axis)) * (1. + abs(tail));
         float fade = clamp(.5 + sign(tail) * p.y / max(.1, abs(tail)), 0., 1.);
         p.y = max(0., abs(p.y) - abs(tail) * .5);
         falloff = exp(-22. * dot(p,p)) * (1. - fade * .88);
@@ -50,14 +67,36 @@ function createGL(canvas: HTMLCanvasElement, data: Float32Array) {
       }
       color = vec4(tint, 1.) * (sprite.y * falloff * sprite.w);
     }`)
-  gl.linkProgram(program)
+  if (!program) return
   const buffer = gl.createBuffer()
-  if (!buffer || !gl.getProgramParameter(program, gl.LINK_STATUS)) {
+  if (!buffer) {
     gl.deleteBuffer(buffer)
     gl.deleteProgram(program)
     return
   }
-  gl.useProgram(program)
+  // Same full-screen triangle and repeat-wrapped RG noise as the approved study.
+  const horizon = link(gl, `#version 300 es
+    void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`, fragment)
+  const grain = gl.createTexture()
+  if (!horizon || !grain) {
+    gl.deleteBuffer(buffer)
+    gl.deleteProgram(program)
+    gl.deleteProgram(horizon ?? null)
+    gl.deleteTexture(grain)
+    return
+  }
+  const noise = new Uint8Array(256 * 256 * 2)
+  let seed = 1991
+  for (let i = 0; i < noise.length; i++) {
+    seed = seed * 16807 % 2147483647
+    noise[i] = seed % 256
+  }
+  gl.bindTexture(gl.TEXTURE_2D, grain)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 256, 256, 0, gl.RG, gl.UNSIGNED_BYTE, noise)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  const view = gl.getUniformLocation(horizon, 'view')
+  const motion = gl.getUniformLocation(horizon, 'motion')
+  const warp = gl.getUniformLocation(program, 'warp')
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW)
   gl.enableVertexAttribArray(0)
@@ -72,6 +111,29 @@ function createGL(canvas: HTMLCanvasElement, data: Float32Array) {
     draw(frame: MotionFrame, count: number, scale: number, rgb: number[]) {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT)
+      const { width, height, pointer, elapsed } = frame
+      const p = frame.active === 'home' ? frame.progress : 1
+      // Clear the lower phone composition before the incoming copy reaches the disk.
+      const exit = width <= 700 ? clamp((p - .5) / .17) : clamp((p - .58) / .32)
+      const mix = exit * exit * (3 - 2 * exit)
+      const mobile = width <= 700
+      const x = width * (mobile ? .58 : .747) + pointer.x * 14 - p * width * .045
+      const y = height * (mobile ? .712 : .505) + pointer.y * 12 - p * height * .055
+      if (mix < 1) {
+        const radius = Math.min(width * (mobile ? .203 : .133), height * (mobile ? .106 : .215))
+          * (1 + .17 * Math.sin(p * Math.PI)) * (1 - .76 * mix)
+        gl.useProgram(horizon)
+        gl.blendColor(0, 0, 0, 1 - mix)
+        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ZERO)
+        gl.uniform4f(view, canvas.width, canvas.height, x * scale, canvas.height - y * scale)
+        gl.uniform4f(motion, radius * scale, elapsed * .72 + p * 4, .285 + .13 * p - pointer.y * .075, p)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      if (!p) return
+      gl.useProgram(program)
+      gl.blendColor(0, 0, 0, Math.min(1, mix + Math.abs(frame.velocity) * Math.min(1, p * 6)))
+      gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE)
+      gl.uniform3f(warp, x, y, Math.sin(p * Math.PI))
       gl.uniform3f(viewport, frame.width, frame.height, scale)
       gl.uniform3fv(tone, rgb)
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * stride)
@@ -79,6 +141,8 @@ function createGL(canvas: HTMLCanvasElement, data: Float32Array) {
     },
     dispose() {
       gl.deleteBuffer(buffer)
+      gl.deleteTexture(grain)
+      gl.deleteProgram(horizon)
       gl.useProgram(null)
       gl.deleteProgram(program)
       if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext()
@@ -142,14 +206,17 @@ export function createRenderer(host: HTMLElement, invalidate: () => void): Rende
   return {
     render(frame: MotionFrame) {
       if (!gpu && !cpu) return
-      const scale = Math.min(frame.dpr, 1.5, Math.sqrt(1600000 / (frame.width * frame.height))) * frame.quality
+      const cap = frame.active !== 'home' ? 1.5 : frame.width <= 700 ? 1.22 : 1
+      const scale = Math.min(frame.dpr, cap, Math.sqrt(1550000 / (frame.width * frame.height))) * frame.quality
       const width = Math.max(1, Math.round(frame.width * scale))
       const height = Math.max(1, Math.round(frame.height * scale))
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width
         canvas.height = height
       }
-      const count = field.update(frame)
+      // At the origin the opaque shader supplies its own stars.
+      const onlyHorizon = gpu && frame.active === 'home' && frame.progress === 0
+      const count = onlyHorizon ? field.countFor(frame) : field.update(frame)
       const rgb = environment(frame)
       if (gpu) gpu.draw(frame, count, scale, rgb)
       else if (cpu) drawCanvas(cpu, field.data, count, scale, rgb)

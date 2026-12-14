@@ -171,3 +171,72 @@ Both targets met, but mobile has less margin than Phase 02 (1724 ms LCP, 20.4 ms
 - Original Grazing shader archive preserved.
 - Physical-device verification remains outstanding.
 - Phase 04 authorized.
+
+## Phase 04 · Cinematic Grazing hero · 14 December 2026 · awaiting owner review
+
+All five SHA-256 entries matched before integration and after verification. Archive unchanged. The fragment in src/motion/grazing.glsl matches the archived template with HIGH_VIEW resolved to false, guarded by a source comparison test. The renderer uses the approved seeded RG texture, full-screen triangle, plasma, lensing and framing. The shared controller supplies pointer damping, elapsed time and reversible progress to the shader and DOM heading. Native scrolling drives the sticky composition on tall screens. No extra animation loop, dependencies, portrait or content changes.
+
+### Visual comparison
+
+Local evidence under the Codex visualization root for 2026/12/14, session 01a272dc-55c4-7d60-811c-7bdfae3e9347. Open review.html for side-by-side archive and app captures at 1440×900 and 390×844, plus warp1440.webm and warp390.webm. Checkpoints at 0, 25, 50, 60, 78 and 100 percent use each page's own travel to the endpoint. Animation clocks differ. Additional 320 and 768 px checks and final production benchmark captures are in the same folder.
+
+Opening shadow, bright rim, diagonal plasma and title scale match the study. The portfolio retains its header, copy and buttons. Phone copy follows the disk visually. Adaptive resolution can soften fine detail. The standalone study holds the disk through the end. Here the existing foreground stars stretch radially with speed, then settle. The disk shrinks and fades at 58–90% desktop and 50–67% phone, keeping the About heading clear. A tablet mask protects copy contrast. Motion off retains the CSS still. Context loss falls back to the still and Canvas2D field. Restoring a deep link and switching motion now preserve the Projects heading within 1 px in Chrome.
+
+### Verification
+
+Build, privacy check, lint, 40 unit tests and 13 Playwright Chromium tests passed. Tests cover shader identity, steering, reverse scroll, reduced motion, context loss, hidden tabs, keyboard navigation, anchor reload and pause/resume. No axe violations or horizontal overflow at sampled benchmark widths.
+
+Three fresh visible headless Chrome 158.0.8127.109 contexts per main viewport, cache disabled, local production preview. Same Phase 03 wheel sequence and mobile menu tap. Windows host lists RTX 4060 Laptop and Intel UHD, active adapter and power mode unknown. Desktop DPR 1 native CPU. Phone DPR 2, 4× CPU slowdown, 150 ms latency and 200000/93750 bytes/s down/up. Values are medians of per-run browser callback statistics in ms. See benchmark.mjs and phase04-metrics.json for elapsed times, heap samples, raw runs and errors. These intervals do not establish GPU presentation rate.
+
+| Viewport | Mean | Median | p95 (range) | Over 25 ms | LCP (range), ms | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1440×900 | 7.7 | 6.3 | 12.3 (12.1–13.2) | 0.34% | 276 (236–2896) | 0 |
+| 390×844 | 10.5 | 7.0 | 19.6 (18.2–21.6) | 2.95% | 2428 (2372–2436) | 0 |
+
+Entry JS 81.10 kB gzip vs 78.65 previously. Initial transfer 93,281 vs 90,601 bytes. Phase 03 mobile p95 was 22.3 ms and LCP 2320 ms. Mobile remains under 25 ms and 2500 ms with limited load margin. First desktop LCP was an outlier. Menu tap proxy 232–320 ms exceeds 200 ms. Field INP, Lighthouse, Safari and physical device checks remain open.
+
+### Owner review
+
+- Compare opening and midpoint framing, plasma, text contrast and the timing of the transition in both directions.
+- Check touch, menu responsiveness, keyboard focus, motion control and anchor reload on a phone and desktop.
+- Record the owner decision before advancing. No publication.
+
+### Phase 04 mobile responsiveness follow-up · 14 December 2026
+
+The original Chrome trace showed 1711 ms of initial layout before renderer startup. On that run a 12 ms click handler was followed by 53 ms of layout, paint and GPU work. Diagnostic taps still exceeded budget with WebGL draws disabled (272 ms) or reduced motion (280 ms). Instrumented runs are diagnostic only. The shader alone did not explain the delay.
+
+- Let the browser skip offscreen section layout during the first narrow-screen paint. Restore full layout at hydration before measuring scene positions. Direct hash visits bypass the optimization. This moves work later, so LCP alone does not establish input readiness.
+- Keep the mobile navigation laid out on its own layer. While closed it is inert, transparent and excluded from accessibility navigation. A native button click synchronizes the panel and expanded state without rendering both link lists again. CSS draws the plus/minus inside a fixed space. Retain escape, focus return, outside dismissal and keyboard activation.
+- Give header input priority over the next full-screen draw. At zero hero progress skip preparing CPU particle positions that the opaque WebGL pass would discard. Canvas fallback and the moving starfield still receive full updates. No change to the GLSL, render scale, typography, easing or warp mapping.
+
+Used the identical production benchmark script, mobile 390×844 DPR 2 with 4× CPU throttling and the same network, menu tap and forward/reverse wheel sequence. Each tap value is the longest Event Timing duration for that interaction. The original series was 320, 232 and 240 ms. The first layout experiment measured 312, 216 and 200 ms. The closed menu still had display:none from the framework. After switching to an inert layer the series measured 184, 168 and 104 ms with median mobile LCP 1520 ms. Repeated after stabilizing the React callback for lint.
+
+| Final build | Menu tap in ms | Median LCP in ms (range) | Mean / median frame interval in ms | Median p95 in ms (range) | Over 25 ms | CLS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Desktop | — | 284 (232–2424) | 9.31 / 8.6 | 14.4 (14.4–14.5) | 0% | 0 |
+| Mobile | 184, 160, 160 | 1488 (1452–1576) | 12.02 / 9.4 | 23.9 (21.4–24.9) | 3.69% | 0 |
+
+Median tap fell from 240 to 160 ms. Mobile LCP headroom increased from 72 to 1012 ms. The median mobile p95 rose from 19.6 to 23.9 ms with a narrow margin under 25 ms. Desktop rose from 12.3 to 14.4 ms. Entry JS 81.28 kB gzip and 93,787 bytes initial transfer. Raw runs, heap data and production screenshots are in mobile-verified/ under the same session directory as review.html. The earlier inert menu series is in mobile-final/. Both used the original benchmark.mjs unchanged.
+
+Build, lint, privacy, 40 unit and 14 Chromium tests passed. The new touch regression checks precomputed menu height, closed accessibility state, first tap, active link updates and navigation while animated. Sampled axe and overflow checks clean. All five archive SHA-256 checks passed before and after. No archive diff. These are lab interaction proxies. Check physical mobile frame pacing, early taps during hydration, Safari, Lighthouse and field INP separately. Phase 04 remains at owner review.
+
+### Phase 04 · Navigation underline · 14 December 2026
+
+Previously the active link followed each section crossed during smooth scrolling. The controller now announces the chosen section on an unmodified same-page link activation. While the browser scrolls, the renderer still receives every real scene and progress value. The header holds the chosen link until arrival. Wheel, touch movement, scroll keys and scrollbar input can return control to the visible section sooner. A 200 ms scroll-idle fallback clears an interrupted selection when the destination cannot be reached. This timer does not delay the click response.
+
+The text-width underline expands from the center over 140 ms without changing the navigation layout. Motion off and OS reduced motion remove the transition. Forced colors use a native underline. Header links retain native anchors and keyboard focus handling.
+
+Production build, lint, privacy and all five archive checks passed. 41 Vitest tests and 15 Playwright Chromium tests passed. A browser mutation observer recorded only Contact during the smooth trip from Home. Coverage also includes manual takeover, Enter for the return trip, mobile touch navigation, reduced-motion underline styling, keyboard focus and axe checks.
+
+Same three-run Chrome benchmark in navigation/phase04-metrics.json under the Phase 04 evidence directory. Mobile menu taps 200, 88 and 80 ms. Mobile median LCP 840 ms (832–860), CLS 0. Desktop median p95 frame interval 23.5 ms (19.7–27.0) and mobile 25.0 ms (23.8–25.6). Each had one run over the 25 ms goal. Median frame intervals were 9.9 ms desktop and 10.8 ms mobile. These lab results vary from the preceding build. Check frame pacing on physical hardware during owner review. No shader or quality changes.
+
+## Phase 04 approval
+
+- Owner visual and navigation acceptance passed.
+- All 41 unit tests and 15 browser tests passed.
+- All five original archive checksums passed.
+- Mobile menu responsiveness meets the 200 ms target.
+- Optimized mobile LCP measured 1,488 ms.
+- Intermittent frame timing above 25 ms remains documented.
+- Physical-device, Safari and field INP verification remain outstanding.
+- Phase 05 may begin after successful merge.

@@ -30,6 +30,8 @@ test('keyboard skip link and desktop section navigation', async ({ page }) => {
   const link = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Projects' })
   await link.click()
   await expect(page).toHaveURL(/#projects$/)
+  await expect(link.locator('span')).toHaveCSS('transition-duration', '0s')
+  await expect(link.locator('span')).toHaveCSS('background-size', '100% 2px')
   await expect(link).toHaveAttribute('aria-current', 'location')
 })
 
