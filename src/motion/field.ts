@@ -40,9 +40,12 @@ export const stride = 6
 export function createField() {
   const particles = seedField(1500)
   const data = new Float32Array(particles.length * stride)
+  function countFor({ width, height, quality }: MotionFrame) {
+    return Math.min(particles.length, Math.round((280 + width * height / 1150) * quality))
+  }
   function update(frame: MotionFrame) {
-    const { width, height, pointer, pageProgress, velocity, elapsed, quality } = frame
-    const count = Math.min(particles.length, Math.round((280 + width * height / 1150) * quality))
+    const { width, height, pointer, pageProgress, velocity, elapsed } = frame
+    const count = countFor(frame)
     const span = Math.min(width, height)
     for (let i = 0; i < count; i++) {
       const { x, y, depth, phase, light, dust } = particles[i]
@@ -61,5 +64,5 @@ export function createField() {
     }
     return count
   }
-  return { data, update }
+  return { data, countFor, update }
 }

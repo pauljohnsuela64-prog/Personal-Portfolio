@@ -68,3 +68,27 @@ it('uses the actual anchor padding when identifying a hash destination', () => {
   flush()
   expect(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'location')
 })
+
+it('selects the destination immediately and lets manual scrolling interrupt it', () => {
+  render(<App />)
+  flush()
+  const primary = within(screen.getByRole('navigation', { name: 'Primary' }))
+  const projects = primary.getByRole('link', { name: 'Projects' })
+  const about = primary.getByRole('link', { name: 'About' })
+  fireEvent.click(projects)
+  expect(projects).toHaveAttribute('aria-current', 'location')
+  tops.about = 100
+  fireEvent.scroll(window)
+  flush()
+  expect(projects).toHaveAttribute('aria-current', 'location')
+  expect(about).not.toHaveAttribute('aria-current')
+  fireEvent.wheel(window, { deltaY: -100 })
+  expect(about).toHaveAttribute('aria-current', 'location')
+
+  fireEvent.click(projects)
+  fireEvent.keyDown(window, { key: 'PageUp' })
+  expect(about).toHaveAttribute('aria-current', 'location')
+  fireEvent.click(projects)
+  fireEvent.touchMove(window)
+  expect(about).toHaveAttribute('aria-current', 'location')
+})

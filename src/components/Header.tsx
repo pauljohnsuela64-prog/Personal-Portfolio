@@ -1,14 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Button } from './Button'
 import { Container } from './Container'
 import { sectionNames } from '../content/navigation'
 import { useActiveSection } from '../hooks/useActiveSection'
 
 export function Header() {
-  const [open, setOpen] = useState(false)
+  const menu = useRef<HTMLElement>(null)
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const { activeId, host, disabled, reduced, toggleMotion } = useActiveSection()
+
+  // This disclosure owns its DOM state. Leave both link trees untouched on tap.
+  function isOpen() {
+    return toggle.current?.getAttribute('aria-expanded') === 'true'
+  }
+
+  const setOpen = useCallback((open: boolean) => {
+    if (!menu.current || !toggle.current || isOpen() === open) return
+    menu.current.toggleAttribute('inert', !open)
+    menu.current.setAttribute('aria-hidden', String(!open))
+    toggle.current.setAttribute('aria-expanded', String(open))
+  }, [])
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 64rem)')
@@ -23,12 +35,11 @@ export function Header() {
     }
     desktop.addEventListener('change', close)
     return () => desktop.removeEventListener('change', close)
-  }, [])
+  }, [setOpen])
 
   useEffect(() => {
-    if (!open) return
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && isOpen()) {
         setOpen(false)
         toggle.current?.focus()
       }
@@ -42,7 +53,7 @@ export function Header() {
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('pointerdown', onPointerDown)
     }
-  }, [open])
+  }, [setOpen])
 
   function navigate(id: string) {
     setOpen(false)
@@ -52,7 +63,7 @@ export function Header() {
   const links = sectionNames.map((name) => (
     <li key={name}>
       <a href={`#${name.toLowerCase()}`} aria-current={activeId === name.toLowerCase() ? 'location' : undefined}
-        onClick={() => navigate(name.toLowerCase())}>{name}</a>
+        onClick={() => navigate(name.toLowerCase())}><span>{name}</span></a>
     </li>
   ))
 
@@ -72,10 +83,10 @@ export function Header() {
             Motion {disabled ? 'off' : 'on'}
           </button>
           <Button variant="secondary" className="menu-toggle" ref={toggle}
-            aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>
-            Menu <span aria-hidden="true">{open ? '−' : '+'}</span>
+            aria-expanded="false" aria-controls="mobile-navigation" onClick={() => setOpen(!isOpen())}>
+            Menu <span aria-hidden="true" />
           </Button>
-          <nav id="mobile-navigation" className="mobile-navigation" aria-label="Mobile" hidden={!open}>
+          <nav id="mobile-navigation" className="mobile-navigation" aria-label="Mobile" ref={menu} aria-hidden="true" inert>
             <ul>{links}</ul>
           </nav>
         </Container>

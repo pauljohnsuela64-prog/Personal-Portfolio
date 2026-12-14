@@ -4,6 +4,8 @@ import { createRenderer } from './renderer'
 export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: string) => void) {
   const sections = scenes.map(scene => document.getElementById(scene.id))
   const header = document.querySelector('header')
+  const heading = document.getElementById('home-heading')
+  const surname = heading?.querySelector('em')
   const events = new AbortController()
   const signal = events.signal
   let frame = 0
@@ -13,6 +15,8 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   let lastScroll = window.scrollY
   let velocity = 0
   let active = ''
+  let destination = ''
+  let settleTimer = 0
   let quality = window.innerWidth < 700 ? .8 : 1
   let slow = 0
   let fast = 0
@@ -27,6 +31,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   }
   let renderer: Renderer | undefined
   let firstPaint = true
+  let yieldToHeader = false
 
   function measure() {
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
@@ -48,12 +53,22 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     previous = now
     elapsed += delta
     const scene = locateScene(starts, scrollY, end)
+    if (scene.active === destination) {
+      destination = ''
+      clearTimeout(settleTimer)
+    }
     if (scene.active !== active) {
       active = scene.active
-      onScene(active)
+      if (!destination) onScene(active)
       host.dataset.scene = active
     }
     if (reduced) return
+    // Give the header the next paint before submitting more full-screen GPU work.
+    if (yieldToHeader) {
+      yieldToHeader = false
+      schedule()
+      return
+    }
     // Let the identity and controls paint before allocating a graphics context.
     if (firstPaint) {
       firstPaint = false
@@ -70,7 +85,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
       quality = clamp(quality + (slow ? -.2 : .1), .5, innerWidth < 700 ? .8 : 1)
       slow = fast = 0
     }
-    const ease = 1 - Math.exp(-delta * 10)
+    const ease = 1 - Math.exp(-delta * 8)
     pointer.x += (target.x - pointer.x) * ease
     pointer.y += (target.y - pointer.y) * ease
     const travel = (scrollY - lastScroll) / (innerHeight * Math.max(delta, .016))
@@ -80,7 +95,12 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     if (host.dataset.renderer === 'static') return
     schedule()
     // Subtle idle drift needs fewer draws than direct manipulation.
-    if (!moving && now - drawn < 50 && drawn) return
+    if (scene.active !== 'home' && !moving && now - drawn < 50 && drawn) return
+    if (heading && surname && scene.active === 'home') {
+      const p = scene.progress
+      heading.style.transform = `translateY(${-p * 12}px) scale(${1 - p * .08})`
+      surname.style.transform = `translateX(${p * 36 + pointer.x * 4}px)`
+    }
     drawn = now
     renderer.render({
       ...scene, width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
@@ -96,7 +116,41 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     target.x = target.y = 0
     schedule()
   }
+  // Anchor intent affects only the header. The renderer follows every scene.
+  function resumeTracking() {
+    if (!destination) return
+    clearTimeout(settleTimer)
+    destination = ''
+    if (active) onScene(active)
+  }
+
+  function waitForScrollToSettle() {
+    // Recover from an interrupted or clamped scroll even without scrollend.
+    clearTimeout(settleTimer)
+    settleTimer = window.setTimeout(resumeTracking, 200)
+  }
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null
+    if (!link || link.target || link.hasAttribute('download')) return
+    const id = link.hash.slice(1)
+    if (!scenes.some(scene => scene.id === id)) return
+    destination = id
+    onScene(id)
+    waitForScrollToSettle()
+  }, { signal })
+
+  window.addEventListener('wheel', resumeTracking, { passive: true, signal })
+  window.addEventListener('touchmove', resumeTracking, { passive: true, signal })
+  window.addEventListener('pointerdown', event => {
+    if (event.clientX >= document.documentElement.clientWidth || event.button === 1) resumeTracking()
+  }, { passive: true, signal })
+  window.addEventListener('keydown', event => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) resumeTracking()
+  }, { signal })
   window.addEventListener('scroll', () => {
+    if (destination) waitForScrollToSettle()
     if (scrollY === lastScroll || !observer) dirty = true
     schedule()
   }, { passive: true, signal })
@@ -104,6 +158,9 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   window.addEventListener('hashchange', refresh, { signal })
   window.addEventListener('pageshow', refresh, { signal })
   if (!reduced) {
+    const prioritizeHeader = () => { yieldToHeader = true }
+    header?.addEventListener('pointerdown', prioritizeHeader, { passive: true, signal })
+    header?.addEventListener('click', prioritizeHeader, { signal })
     window.addEventListener('pointermove', event => {
       target.x = clamp(event.clientX / innerWidth * 2 - 1, -1, 1)
       target.y = clamp(event.clientY / innerHeight * 2 - 1, -1, 1)
@@ -125,6 +182,9 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   for (const node of [...sections, header]) if (node) observer?.observe(node)
   refresh()
   return () => {
+    heading?.style.removeProperty('transform')
+    surname?.style.removeProperty('transform')
+    clearTimeout(settleTimer)
     events.abort()
     observer?.disconnect()
     cancelAnimationFrame(frame)

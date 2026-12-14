@@ -26,13 +26,24 @@ export function useActiveSection() {
   useLayoutEffect(() => {
     if (!host.current) return
     const root = document.documentElement
-    root.toggleAttribute('data-motion-off', disabled)
-    const stop = startMotion(host.current, disabled, setActiveId)
-    return () => {
-      stop()
-      root.removeAttribute('data-motion-off')
+    // Hydration starts with a reduced-motion snapshot. Keep the actual layout
+    // stable until React subscribes, including on a restored deep link.
+    const off = paused || window.matchMedia(preference).matches
+    const hero = document.getElementById('home')
+    const bottom = hero?.getBoundingClientRect().bottom
+    root.toggleAttribute('data-motion-off', off)
+    root.toggleAttribute('data-motion-on', !off)
+    if (hero && bottom !== undefined && scrollY > 0) {
+      const shift = hero.getBoundingClientRect().bottom - bottom
+      if (shift) window.scrollBy({ top: shift, behavior: 'instant' })
     }
-  }, [disabled])
+    return startMotion(host.current, disabled, setActiveId)
+  }, [disabled, paused])
+
+  useLayoutEffect(() => () => {
+    document.documentElement.removeAttribute('data-motion-off')
+    document.documentElement.removeAttribute('data-motion-on')
+  }, [])
 
   function toggleMotion() {
     setPaused(!paused)
