@@ -240,3 +240,61 @@ Same three-run Chrome benchmark in navigation/phase04-metrics.json under the Pha
 - Intermittent frame timing above 25 ms remains documented.
 - Physical-device, Safari and field INP verification remain outstanding.
 - Phase 05 may begin after successful merge.
+
+## Phase 05 · Discovery nebula and About · 14 December 2026 · owner review pending
+
+Verified Phase 04 merge PR #13 at 68badcc before changes. The main branch, origin/main and clean feat/cosmos-phase-05 checkout shared that commit and ae9237a was an ancestor. The previous handoff predated approval. No Phase 06 work.
+
+### Rendering and layout
+
+- Added an original WebGL2 fragment in src/motion/nebula.glsl. Five rotated noise octaves form a fractal field. Two samples bend the coordinates used by the next layer, producing irregular gas filaments and an illuminated ridge. Depth comes from independent cloud, dust and foreground star motion under the existing damped pointer and controller clock.
+- src/motion/atmosphere.ts keeps Grazing's exact exit curve. After the disk clears at 90% desktop and 67% phone travel, the starfield bridges a dark interval. Gas grows from 91% or 70% to the About anchor. It fades smoothly as the reader leaves. Scroll position controls the blend in either direction. No second animation loop, canvas or simultaneous full-screen shader draws. The renderer reuses the seeded texture and compiles the nebula on approach. Canvas2D draws moving gas after context loss. Motion off uses a CSS still without a canvas. No images, models, packages or remote services added for the effect.
+- Preserved the supplied profile, education, internship and interest text. Added a measured scale and sighting mark, large serif heading and separate internship and career-interest columns. On phones the sky sits between the heading and lead. A text backdrop protects contrast as the sky moves. Fixed a 7 px mobile overflow that affected native fragment alignment. The mobile About scroll margin keeps the previous section's Explore link clear of the header.
+- Header, navigation intent handling, portfolio content modules, archived lab and approved Grazing fragment are unchanged. The controller still tracks input every frame. It avoids submitting rapid consecutive graphics passes below 11 ms, and idles About at a 32 ms draw threshold. Home framing, resolution, elapsed time and transition equations are retained.
+
+### Frame investigation
+
+Reran the original Phase 04 production benchmark before implementation. Desktop p95 reached 31 ms. Isolated 1440×900 sweeps on the merged build measured 25.3 and 25.5 ms p95 with both passes, 24.3 ms with point draws skipped and 22.7 ms with full-screen draws skipped. This indicates pressure from both passes, with host load also variable. Those diagnostic overrides are outside the app. Sharing the hero and About resolution cap avoids resizing the drawing buffer at the transition.
+
+The original wheel sequence stops short of the full nebula. An additional three-run sweep per viewport covered Home → About → Home with a moving pointer, including hash-independent reverse travel. Median callback p95 was 14.1 ms desktop (12.3–14.4) and 19.5 ms phone (18.8–21.5). The corresponding p95 intervals between sampled full-screen passes were 23.1 ms (21.5–23.2) and 24.4 ms (23.6–25.4). These include the intentional dark gap and are browser-side estimates, not GPU presentation times. The sweep used a local preview with 4× phone CPU slowdown and no network shaping. Recording was separate.
+
+### Comparable production benchmark
+
+Three visible fresh headless Chrome 158.0.8127.109 contexts per main viewport, cache disabled, Windows host listing RTX 4060 Laptop and Intel UHD. Active adapter and power mode unknown. Desktop 1440×900 DPR 1, phone 390×844 DPR 2 at 4× CPU slowdown with 150 ms latency and 200000/93750 bytes/s down/up. Same menu tap and wheel sequence as Phase 04. Values are medians of per-run statistics. Tap duration is the maximum Event Timing duration per interaction.
+
+| Build and viewport | Mean / median callback ms | p95 ms (range) | Over 25 ms | LCP ms (range) | CLS |
+| --- | --- | --- | --- | --- | --- |
+| Merged 04 desktop | 14.53 / 9.1 | 28.5 (24.9–31.0) | 6.51% | 304 (248–2216) | 0 |
+| Final 05 desktop | 9.27 / 8.8 | 13.0 (13.0–14.1) | 0% | 360 (316–2640) | 0 |
+| Merged 04 mobile | 12.16 / 8.0 | 23.2 (22.6–24.0) | 3.07% | 1396 (1276–1440) | 0 |
+| Final 05 mobile | 12.65 / 10.1 | 21.0 (20.2–23.2) | 3.10% | 1664 (1624–1696) | 0 |
+
+Final mobile tap durations 192, 168 and 128 ms vs 168, 112 and 112 ms on the baseline. All passed 200 ms, with less margin. Mobile LCP increased 268 ms and still cleared 2500 ms. Initial transfer increased from 94,173 to 96,863 bytes and entry JS from 81.54 to 83.35 kB gzip. One desktop cold start reached 2640 ms. Before the final short-screen contrast adjustment, a mobile run reached 26.5 ms p95. The final six comparable runs passed the frame target. Variance, recording overhead and the tighter mobile margins warrant real-device review.
+
+### Evidence and owner checks
+
+Local evidence under the Codex visualizations directory for 2026/12/14, session 01a272dc-55c4-7d60-811c-7bdfae3e9347/phase05. Open review.html for 1440×900 and 390×844 captures, reading positions, Canvas2D fallback, motion-off views, 320 and 768 px checks and forward/reverse WebM recordings. See baseline/phase04-metrics.json, final/phase05-metrics.json, journey.json and baseline/cost.txt. Raw benchmark files include duration, heap and browser details.
+
+Axe found no violations on the sampled pages or in the About region with motion on and off. Contrast over animated pixels required a separate check. Rendered backgrounds sampled under text rectangles at 1440, 390 and 320 px exposed low contrast behind the italic title on short phones. After shading the title, all 12 sampled states cleared the large and body text thresholds, with minima of 4.86 and 5.29 respectively. See axe.json and contrast.json. These checks do not cover every animation frame.
+
+Production build, lint, privacy, 42 Vitest and 18 Chromium tests passed. All five SHA-256 checks passed before and after. The archive and Grazing shader match HEAD. Coverage includes exclusive passes, reverse travel, WebGL output, context loss, motion off, keyboard navigation, anchor reloads and touch navigation.
+
+- [ ] Review desktop and phone recordings in both directions, readability over gas, the pointer response, motion-off view and Canvas2D.
+- [ ] Check physical phone and Safari pacing, keyboard focus, early taps and zoom. Lighthouse and field INP remain unverified.
+- [ ] Wait for the owner's Phase 05 decision. No publication or Phase 06 work.
+
+## Phase 05 approval
+
+- All eight owner manual acceptance checks passed.
+- Nebula visuals, transitions and About layout approved.
+- All 42 unit tests and 18 browser tests passed.
+- All five original archive checksums passed.
+- All 12 sampled contrast checks passed.
+- Desktop p95 frame interval: 13.0 ms.
+- Mobile p95 frame interval: 21.0 ms.
+- Mobile LCP: 1,664 ms.
+- Median mobile interaction: 168 ms.
+- CLS: 0.
+- Transition-specific frame interval of 25.4 ms remains documented for Phase 10.
+- Physical-device, Safari, Lighthouse and field INP verification remain outstanding.
+- Phase 06 may begin after successful merge.

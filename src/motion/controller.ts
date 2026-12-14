@@ -47,7 +47,8 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
 
   function update(now: number) {
     frame = 0
-    if (dirty) measure()
+    const needsLayout = dirty
+    if (needsLayout) measure()
     const gap = previous ? now - previous : 0
     const delta = Math.min(gap || 16, 50) / 1000
     previous = now
@@ -94,8 +95,11 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     const moving = Math.abs(velocity) + Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > .002
     if (host.dataset.renderer === 'static') return
     schedule()
-    // Subtle idle drift needs fewer draws than direct manipulation.
-    if (scene.active !== 'home' && !moving && now - drawn < 50 && drawn) return
+    // Keep input and scene tracking at display cadence. Avoid queuing full-screen
+    // passes faster than 90 Hz, and let passive clouds drift at 30 Hz.
+    const idle = scene.active === 'about' ? 32 : 50
+    const interval = moving || scene.active === 'home' ? 11 : idle
+    if (drawn && now - drawn < interval && !needsLayout) return
     if (heading && surname && scene.active === 'home') {
       const p = scene.progress
       heading.style.transform = `translateY(${-p * 12}px) scale(${1 - p * .08})`

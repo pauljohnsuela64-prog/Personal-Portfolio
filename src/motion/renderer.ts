@@ -1,5 +1,7 @@
+import clouds from './nebula.glsl?raw'
+import { atmosphere, drawGas } from './atmosphere'
 import fragment from './grazing.glsl?raw'
-import { clamp, type MotionFrame, type Renderer } from './scenes'
+import type { MotionFrame, Renderer } from './scenes'
 import { createField, environment, stride } from './field'
 
 function createGL(canvas: HTMLCanvasElement, data: Float32Array) {
@@ -75,8 +77,9 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
     return
   }
   // Same full-screen triangle and repeat-wrapped RG noise as the approved study.
-  const horizon = link(gl, `#version 300 es
-    void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`, fragment)
+  const triangle = `#version 300 es
+    void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`
+  const horizon = link(gl, triangle, fragment)
   const grain = gl.createTexture()
   if (!horizon || !grain) {
     gl.deleteBuffer(buffer)
@@ -96,6 +99,13 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   const view = gl.getUniformLocation(horizon, 'view')
   const motion = gl.getUniformLocation(horizon, 'motion')
+  // Compile only on the journey to About, after the first hero paint.
+  function prepareClouds() {
+    const pass = link(gl, triangle, clouds)
+    if (!pass) return null
+    return { pass, view: gl.getUniformLocation(pass, 'view'), drift: gl.getUniformLocation(pass, 'drift') }
+  }
+  let gas: ReturnType<typeof prepareClouds> | undefined
   const warp = gl.getUniformLocation(program, 'warp')
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW)
@@ -113,9 +123,9 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
       gl.clear(gl.COLOR_BUFFER_BIT)
       const { width, height, pointer, elapsed } = frame
       const p = frame.active === 'home' ? frame.progress : 1
-      // Clear the lower phone composition before the incoming copy reaches the disk.
-      const exit = width <= 700 ? clamp((p - .5) / .17) : clamp((p - .58) / .32)
-      const mix = exit * exit * (3 - 2 * exit)
+      const light = atmosphere(frame)
+      const mix = 1 - light.horizon
+      if (gas === undefined && (light.nebula || (frame.active === 'home' && p > .3))) gas = prepareClouds()
       const mobile = width <= 700
       const x = width * (mobile ? .58 : .747) + pointer.x * 14 - p * width * .045
       const y = height * (mobile ? .712 : .505) + pointer.y * 12 - p * height * .055
@@ -127,6 +137,15 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
         gl.blendFunc(gl.CONSTANT_ALPHA, gl.ZERO)
         gl.uniform4f(view, canvas.width, canvas.height, x * scale, canvas.height - y * scale)
         gl.uniform4f(motion, radius * scale, elapsed * .72 + p * 4, .285 + .13 * p - pointer.y * .075, p)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      if (light.nebula) {
+        if (!gas) return false
+        gl.useProgram(gas.pass)
+        gl.blendColor(0, 0, 0, light.nebula)
+        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ZERO)
+        gl.uniform4f(gas.view, canvas.width, canvas.height, frame.active === 'home' ? p - 1 : frame.progress, Number(mobile))
+        gl.uniform3f(gas.drift, pointer.x, pointer.y, elapsed)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
       }
       if (!p) return
@@ -141,6 +160,7 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
     },
     dispose() {
       gl.deleteBuffer(buffer)
+      if (gas) gl.deleteProgram(gas.pass)
       gl.deleteTexture(grain)
       gl.deleteProgram(horizon)
       gl.useProgram(null)
@@ -150,9 +170,10 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
   }
 }
 
-function drawCanvas(ctx: CanvasRenderingContext2D, data: Float32Array, count: number, scale: number, rgb: number[]) {
+function drawCanvas(ctx: CanvasRenderingContext2D, frame: MotionFrame, data: Float32Array, count: number, scale: number, rgb: number[]) {
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   ctx.clearRect(0, 0, ctx.canvas.width / scale, ctx.canvas.height / scale)
+  drawGas(ctx, frame)
   const tint = 'rgb(' + rgb.map(c => Math.round(c * 255)).join(',') + ')'
   for (let i = 0; i < count * stride; i += stride) {
     const x = data[i], y = data[i + 1], size = data[i + 2], tail = data[i + 3]
@@ -206,7 +227,7 @@ export function createRenderer(host: HTMLElement, invalidate: () => void): Rende
   return {
     render(frame: MotionFrame) {
       if (!gpu && !cpu) return
-      const cap = frame.active !== 'home' ? 1.5 : frame.width <= 700 ? 1.22 : 1
+      const cap = frame.active !== 'home' && frame.active !== 'about' ? 1.5 : frame.width <= 700 ? 1.22 : 1
       const scale = Math.min(frame.dpr, cap, Math.sqrt(1550000 / (frame.width * frame.height))) * frame.quality
       const width = Math.max(1, Math.round(frame.width * scale))
       const height = Math.max(1, Math.round(frame.height * scale))
@@ -218,8 +239,11 @@ export function createRenderer(host: HTMLElement, invalidate: () => void): Rende
       const onlyHorizon = gpu && frame.active === 'home' && frame.progress === 0
       const count = onlyHorizon ? field.countFor(frame) : field.update(frame)
       const rgb = environment(frame)
-      if (gpu) gpu.draw(frame, count, scale, rgb)
-      else if (cpu) drawCanvas(cpu, field.data, count, scale, rgb)
+      if (gpu && gpu.draw(frame, count, scale, rgb) === false) {
+        switchToCanvas()
+        return
+      }
+      if (cpu) drawCanvas(cpu, frame, field.data, count, scale, rgb)
       if (host.dataset.particles !== String(count)) host.dataset.particles = String(count)
     },
     dispose() {

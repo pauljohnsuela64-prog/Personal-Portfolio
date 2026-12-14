@@ -1,7 +1,6 @@
 import { ButtonLink } from './components/Button'
 import { Container } from './components/Container'
 import { Header } from './components/Header'
-import { SectionHeading } from './components/SectionHeading'
 import { profile } from './content/profile'
 import { Skills } from './components/Skills'
 import { Projects } from './components/Projects'
@@ -42,10 +41,15 @@ export default function App() {
         </section>
         <Container>
           <section id="about" className="portfolio-section" data-reveal aria-labelledby="about-heading" tabIndex={-1}>
-            <SectionHeading id="about-heading" number="02">About Me</SectionHeading>
+            <div className="discovery">
+              <div className="discovery-index" aria-hidden="true">02 <span /> Discovery</div>
+              <h2 id="about-heading">About <em>Me</em></h2>
+              <div className="sighting" aria-hidden="true"><span /></div>
+              <p>{profile.background}</p>
+            </div>
             <div className="about-layout">
               <div className="about-copy">
-                <p>{profile.background}</p>
+                <h3>Internships</h3>
                 <p>{profile.internshipIntroduction}</p>
                 <ul className="internship-list">{profile.internships.map((internship) => <li key={internship}>{internship}</li>)}</ul>
               </div>
