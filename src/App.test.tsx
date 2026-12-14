@@ -37,6 +37,7 @@ describe('portfolio navigation', () => {
   it('shows accurate education, internship background, and career interests in About Me', () => {
     render(<App />)
     const about = screen.getByRole('region', { name: 'About Me' })
+    expect(within(about).getByRole('heading', { name: 'Internships', level: 3 })).toBeVisible()
     expect(within(about).getByText(/fourth-year/)).toHaveTextContent('ICCT Colleges Foundation Inc., Cainta Campus')
     expect(within(about).getByText(/fourth-year/)).toHaveTextContent('March 2027')
     expect(within(about).getByText('Antipolo City Government – PESO')).toBeVisible()
