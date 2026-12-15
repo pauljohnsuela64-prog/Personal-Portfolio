@@ -44,6 +44,7 @@ export const projects: Project[] = [
     screenshot: { src: 'images/projects/it-assets.jpg', alt: 'IT Asset Management System dashboard', caption: 'Repository dashboard screenshot showing aggregate asset counts.' },
   },
   {
+    screenshot: { src: 'images/projects/help-desk.jpg', alt: 'IT Help Desk ticket status totals and controls', caption: 'Dashboard detail cropped to exclude account and ticket records.' },
     id: 'help-desk', name: 'IT Help Desk Ticketing System', category: 'IT Management', visibility: 'public',
     description: 'A Python desktop application for organizing technical requests and tracking their progress.',
     technologies: ['Python', 'Tkinter', 'MySQL'],
@@ -60,6 +61,7 @@ export const projects: Project[] = [
     screenshot: { src: 'images/projects/polpol-ai.png', alt: 'PolPol AI local chat interface', caption: 'Fictional garden-club demo; the pictured assistant reply is illustrative.' },
   },
   {
+    screenshot: { src: 'images/projects/bitemenu.jpg', alt: 'BiteMenu restaurant landing page', caption: 'Local demo home screen.' },
     id: 'bitemenu', name: 'BiteMenu', category: 'Web Applications', visibility: 'public',
     description: 'A browser-native restaurant menu and simulated ordering application.',
     technologies: ['HTML', 'CSS', 'JavaScript', 'localStorage'],
@@ -79,6 +81,7 @@ export const projects: Project[] = [
     screenshot: { src: 'images/projects/fortress-defense.png', alt: 'Fortress Defense woodland battlefield and tower controls', caption: 'Existing browser-check capture from the current woodland game.' },
   },
   {
+    screenshot: { src: 'images/projects/monster-hatchery.jpg', alt: 'Monster Hatchery collection game', caption: 'Local game in a fresh browser session.' },
     id: 'monster-hatchery', name: 'Monster Hatchery', category: 'Games', visibility: 'public',
     description: 'A browser monster-collection game with hatching, training, evolution, and turn-based battles.',
     technologies: ['HTML', 'CSS', 'JavaScript', 'localStorage'],

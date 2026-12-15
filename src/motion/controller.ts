@@ -6,11 +6,14 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   const atlas = createAtlasMotion()
   const sections = scenes.map(scene => document.getElementById(scene.id))
   const skillsIndex = scenes.findIndex(scene => scene.id === 'skills')
+  const projectIndex = scenes.findIndex(scene => scene.id === 'projects')
+  const stage = document.querySelector<HTMLElement>('#project-results')
   const header = document.querySelector('header')
   const heading = document.getElementById('home-heading')
   const surname = heading?.querySelector('em')
   const events = new AbortController()
   const signal = events.signal
+  let stageTransform = ''
   let frame = 0
   let previous = 0
   let drawn = 0
@@ -118,6 +121,18 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
       const formation = 1 - (starts[skillsIndex] - scroll) / height
       atlas.draw(formation, elapsed, pointer.x, pointer.y, quality, scroll, height, width <= 700)
     }
+    if (stage && (scene.active === 'projects' || scene.active === 'skills')) {
+      const entry = clamp((starts[projectIndex] - scrollY) / height)
+      const drift = width > 700 && quality >= .6 ? pointer.x * 6 : 0
+      // Release the full slide layer once a phone finishes the transition.
+      const transform = width <= 700 && entry === 0
+        ? ''
+        : `translate3d(${drift.toFixed(1)}px,${(entry * entry * 64).toFixed(1)}px,0)`
+      if (transform !== stageTransform) {
+        stage.style.transform = transform
+        stageTransform = transform
+      }
+    }
     drawn = now
     renderer.render({
       ...scene, width, height, dpr: devicePixelRatio,
@@ -176,7 +191,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   window.addEventListener('pageshow', refresh, { signal })
   if (!reduced) {
     const prioritizeControls = () => { yieldToControls = true }
-    for (const controls of [header, document.querySelector('.sky')]) {
+    for (const controls of [header, document.querySelector('.sky'), sections[projectIndex]]) {
       controls?.addEventListener('pointerdown', prioritizeControls, { passive: true, signal })
       controls?.addEventListener('click', prioritizeControls, { signal })
     }
@@ -207,6 +222,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     events.abort()
     observer?.disconnect()
     cancelAnimationFrame(frame)
+    stage?.style.removeProperty('transform')
     atlas.reset()
     renderer?.dispose()
     delete host.dataset.scene

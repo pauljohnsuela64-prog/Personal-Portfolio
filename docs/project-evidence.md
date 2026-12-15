@@ -58,10 +58,12 @@ Screenshots were viewed before copying, with original bytes preserved:
 | `it-assets.jpg` | `IT-Asset-Management-System/screenshots/dashboard.jpg` | Aggregate dashboard counts; no employee detail rows |
 | `polpol-ai.png` | `PolPol-AI/docs/screenshots/chat.png` | Fictional garden-club conversation; illustrative assistant reply, as documented by the project |
 | `fortress-defense.png` | `fortress-defense/.browser-check/layout-1280.png` | Existing browser-check capture matching the current woodland game |
+| `help-desk.jpg` | Nested `IT-Helpdesk-Ticketing-System/Screenshots/dashboard.jpg` | Dashboard summary and toolbar only. The capture uses the rectangle at (12, 138), size 2020 × 394, excluding account information and ticket rows. |
+| `bitemenu.jpg` | `BiteMenu/index.html` | Chrome capture of the local landing page at 1280 × 800. Menu image assets were unavailable locally. Only the rendered landing screen is shown. |
+| `monster-hatchery.jpg` | `Monster-Hatchery/index.html` | Chrome capture of the local game at 1280 × 800 in a fresh browser context. |
 
 The root Fortress Defense `screenshot.png` depicts an unrelated Phaser demo and
-was rejected. Help Desk screenshots contain named records whose privacy status
-was not established, so they were not copied. No suitable screenshots were found
-for BiteMenu or Monster Hatchery. Those three projects show labeled visual
-fallbacks, not fabricated application previews. Image-load failures also fall
-back. Screenshots are historical captures, not live embeds or refreshed demos.
+was rejected. No full Help Desk screenshot is shipped. The identity of names in
+the ticket table was not established. Screenshots are historical captures.
+Image failures display a labeled fallback. Phase 07 preserves the previously
+verified repository and demo destinations and the private source boundary.

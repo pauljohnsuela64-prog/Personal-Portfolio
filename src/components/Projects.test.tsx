@@ -7,8 +7,8 @@ describe('project showcase', () => {
   it('shows all eight projects with honest context and accessible filters', () => {
     render(<Projects />)
     expect(screen.getAllByRole('article')).toHaveLength(8)
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 8 of 8 projects')
-    expect(screen.getByRole('button', { name: 'All (8)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent('01 / 08')
+    expect(screen.getByRole('combobox')).toHaveValue('All')
     for (const name of ['Company Operations ERP', 'Driver Audit Management System', 'IT Asset Management System', 'IT Help Desk Ticketing System', 'PolPol AI', 'BiteMenu', 'Fortress Defense', 'Monster Hatchery']) {
       expect(screen.getByRole('heading', { name, level: 3 })).toBeVisible()
     }
@@ -16,35 +16,32 @@ describe('project showcase', () => {
     expect(screen.queryByRole('button', { name: /IT Support/ })).not.toBeInTheDocument()
   })
 
-  it('filters cards, updates counts and selected state, and resets to all', () => {
+  it('wraps and keeps keyboard focus on the control', () => {
     render(<Projects />)
-    const filter = screen.getByRole('button', { name: 'IT Management (2)' })
-    filter.focus()
-    fireEvent.click(filter)
-    expect(filter).toHaveAttribute('aria-pressed', 'true')
-    expect(filter).toHaveFocus()
-    expect(screen.getAllByRole('article')).toHaveLength(2)
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 2 of 8 projects')
-    expect(screen.queryByRole('heading', { name: 'BiteMenu' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Games (2)' }))
-    expect(screen.getAllByRole('article')).toHaveLength(2)
-    expect(screen.getByRole('heading', { name: 'Fortress Defense' })).toBeVisible()
-    fireEvent.click(screen.getByRole('button', { name: 'All (8)' }))
-    expect(screen.getAllByRole('article')).toHaveLength(8)
+    const previous = screen.getByRole('button', { name: 'Previous project' })
+    previous.focus()
+    fireEvent.click(previous)
+    expect(screen.getByRole('status')).toHaveTextContent('08 / 08 Monster Hatchery')
+    fireEvent.keyDown(previous, { key: 'ArrowRight' })
+    expect(previous).toHaveFocus()
+    expect(screen.getByRole('status')).toHaveTextContent('01 / 08 Company Operations ERP')
   })
 
   it.each([
-    ['Business Systems (2)', 2, 'Company Operations ERP'],
-    ['AI Applications (1)', 1, 'PolPol AI'],
-    ['Web Applications (1)', 1, 'BiteMenu'],
-  ])('keeps category counts and membership consistent for %s', (name, count, project) => {
+    ['Business Systems', 2, 'Company Operations ERP'],
+    ['IT Management', 2, 'IT Asset Management System'],
+    ['AI Applications', 1, 'PolPol AI'],
+    ['Web Applications', 1, 'BiteMenu'],
+    ['Games', 2, 'Fortress Defense'],
+  ])('filters to %s and resets', (name, count, project) => {
     render(<Projects />)
-    fireEvent.click(screen.getByRole('button', { name }))
+    const filter = screen.getByRole('combobox')
+    fireEvent.change(filter, { target: { value: name } })
     expect(screen.getAllByRole('article')).toHaveLength(count)
-    expect(screen.getByRole('status')).toHaveTextContent(`Showing ${count} of 8 projects`)
-    expect(screen.getByRole('heading', { name: project })).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent('01 / 0' + count + ' ' + project)
+    fireEvent.change(filter, { target: { value: 'All' } })
+    expect(screen.getAllByRole('article')).toHaveLength(8)
   })
-
   it('omits private source links and exposes only verified public destinations', () => {
     render(<Projects />)
     const card = screen.getByRole('article', { name: 'PolPol AI' })
@@ -53,13 +50,13 @@ describe('project showcase', () => {
     expect(screen.queryByRole('link', { name: /PolPol AI/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Live demo for BiteMenu' })).toHaveAttribute('href', 'https://pauljohnsuela64-prog.github.io/BiteMenu/')
     expect(screen.getByRole('link', { name: 'Live demo for Fortress Defense' })).toHaveAttribute('href', 'https://fortress-defense-phi.vercel.app')
-    expect(screen.getAllByRole('link', { name: /source on GitHub/ })).toHaveLength(7)
+    expect(screen.getAllByRole('link', { name: /View GitHub source for/ })).toHaveLength(7)
   })
 
-  it('uses labeled visual fallbacks for absent and failed screenshots', () => {
+  it('uses labeled visual fallbacks for failed screenshots', () => {
     render(<Projects />)
     const missing = screen.getByRole('article', { name: 'BiteMenu' })
-    expect(within(missing).getByText('Preview unavailable')).toBeVisible()
+    expect(within(missing).getByRole('img')).toHaveAttribute('loading', 'lazy')
     const image = screen.getByRole('img', { name: 'Company Operations ERP dashboard' })
     expect(image).toHaveAttribute('loading', 'lazy')
     fireEvent.error(image)

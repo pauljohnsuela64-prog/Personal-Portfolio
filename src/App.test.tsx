@@ -16,7 +16,7 @@ describe('portfolio navigation', () => {
   it('renders an accessible main landmark with the portfolio heading', () => {
     render(<App />)
 
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox')).toHaveAccessibleName('Filter projects by category')
     expect(
       within(screen.getByRole('main')).getByRole('heading', {
         level: 1,
