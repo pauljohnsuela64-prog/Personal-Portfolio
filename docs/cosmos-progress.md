@@ -298,3 +298,108 @@ Production build, lint, privacy, 42 Vitest and 18 Chromium tests passed. All fiv
 - Transition-specific frame interval of 25.4 ms remains documented for Phase 10.
 - Physical-device, Safari, Lighthouse and field INP verification remain outstanding.
 - Phase 06 may begin after successful merge.
+
+## Phase 06 · Interactive Skills Constellation · 15 December 2026 · owner review pending
+
+Verified PR #14 in local Git. Merge 3852fc5 on main and origin/main has parents 68badcc and 329124b. Work remains local on feat/cosmos-phase-06. The Phase 05 approval above supersedes the previous workspace handoff.
+
+### Stellar atlas
+
+Six hand-drawn SVG trails share the existing procedural sky. Each shape represents one group. The decorative stars do not encode ratings. Skills.tsx reads the names, context and 28 entries directly from src/content/skills.ts. Hover or focus to preview, click, tap or press Enter/Space to select. Arrow keys wrap. The stable panel reserves the tallest entry to protect downstream anchors. All groups remain readable without scripting.
+
+The controller passes the distance to Skills, elapsed time, quality and damped pointer position into src/motion/atlas.ts. Reversing scroll unwinds the formation. Desktop draws the lines progressively. Phones scale and fade prepainted figures to avoid repainting gradients. The shared buffer keeps the same resolution cap across the boundary. Intermittent late frames count toward lowering quality on mobile during About and Skills. The static view retains the original SVG coordinates. Grazing, nebula shaders, navigation, verified content and dependencies are unchanged.
+
+### Production verification
+
+Build, lint, privacy, 42 unit tests and 21 Chromium tests passed. The first Playwright server stalled at teardown. The successful run used the same e2e suite and motion preference against a separately managed Vite preview. New checks cover all six groups, exact entries, hover, keyboard selection, small-screen tap, static positions and reverse travel. All five archived SHA-256 hashes matched.
+
+Axe reported no violations in the sampled atlas views with motion enabled or disabled. Pixel sampling checked the backgrounds under visible text at 1440, 390 and 320 px across three scroll positions plus motion off. Samples cannot cover every frame. Fixes include label shading, orbit clipping, preserving star coordinates in still mode, and reserving panel space before hydration to prevent Projects anchor jumps.
+
+### Performance and review
+
+Chrome production preview, three runs per primary viewport. Mobile uses 390 × 844 at DPR 2, 4× CPU slowdown, 150 ms network latency and 200,000 bytes/s download for the opening benchmark. Desktop uses 1440 × 900. The extra 1280 × 720 check measures startup only. Entry JS grew from 83.35 to 84.73 kB gzip. CSS grew from 7.71 to 8.82 kB gzip.
+
+The separate forward/reverse About–Skills sweep with pointer movement initially reached mobile p95 intervals of 29.9, 27.9 and 29.5 ms. After tuning, desktop frame callback p95 was 15.7, 11.1 and 13.4 ms and mobile was 20.8, 24.3 and 21.0 ms. Skill taps measured 128, 120 and 168 ms. Two mobile p95 intervals between full-screen shader submissions remained above target (24.3, 28.4 and 30.0 ms across the three runs). This metric tracks background passes only and excludes frames drawing just the particle field. Keep it visible for Phase 10. Recordings are separate from timing runs.
+
+| Opening benchmark | Phase 05 median | Phase 06 median | Phase 06 runs |
+| --- | ---: | ---: | --- |
+| Desktop frame p95 (ms) | 6.3 | 14.1 | 13.3 / 14.4 / 14.1 |
+| Mobile frame p95 (ms) | 14.5 | 20.9 | 20.9 / 22.1 / 20.4 |
+| Mobile LCP (ms) | 1388 | 1696 | 1788 / 1680 / 1696 |
+| Mobile menu interaction, longest event per tap (ms) | 136 | 120 | 160 / 72 / 120 |
+| CLS | 0 | 0 | 0 throughout |
+
+The final build was slower on frame cadence and LCP than the matched baseline, within budget. An earlier iteration measured 6.5/11.8 ms, so local variability is substantial. Screen capture raised desktop transition p95 to 28.1 ms. The 12 sampled contrast checks had minimum ratios of 7.39 for body text and 8.73 for large type.
+
+Evidence lives under ~/.codex/visualizations/2026/12/15/01a27772-c7ba-7460-9545-7e1653969b03/ with review.html, phase05-metrics.json, phase06-metrics.json, journey.json, axe.json, contrast.json and evidence/ scripts and logs. Both WebMs played in Chrome and the gallery images decoded.
+
+- [ ] Owner review of desktop and phone formation, reverse travel, star brightness, keyboard, touch and still layout.
+- [ ] Physical phone, Safari, Lighthouse and field INP remain unverified. Synthetic interaction times are local browser samples.
+- [ ] Await approval. No publication or Phase 07.
+
+### Owner refinement · technology marks · 15 December 2026 · review pending
+
+Kept the approved constellation paths, motion curves, input behavior and surrounding sections. The panel now shows a local mark above each label. Comparison with 3852fc5 verified that all six groups and all 28 original items remain. Added ChatGPT for feature planning and OpenAI Codex for implementation, debugging, testing and code review. The existing learning and AI-assisted exposure qualification remains visible.
+
+The 24 brand marks and six illustrative symbols are documented in [skill-marks.md](cosmos/skill-marks.md). public/skills/marks.svg includes both MIT notices. The Phaser SVG is byte-identical to the upstream vector. Its first paint uses a cached proportional preview when canvas is available. The static image remains the fallback. Names are accessible independently of the artwork. No runtime dependency or third-party request was added.
+
+Static React elements are reused when the selected group changes. The controller gives input priority on the map as it already did in the header. Profiling isolated expensive cold paints of Frameworks and Databases. Flat SQLite and Bootstrap variants and caching Phaser reduced the delay. A combined strip experiment was slower and was discarded. The final entry bundle is 85.24 kB gzip and CSS is 9.05 kB gzip.
+
+The six final forward/reverse sweeps measured desktop callback p95 of 6.7, 6.5 and 6.6 ms and throttled mobile p95 of 24.2, 24.4 and 23.9 ms. Mobile full-screen background submissions still measured 30.5, 36.1 and 30.1 ms at p95. The sweep activated Frameworks, AI, Databases, Learning, Tools and Programming in sequence. Of 36 selections, 34 were within 200 ms. The first Frameworks selection reached 248 ms desktop and 208 ms phone. The next two runs measured 32 and 32 ms desktop, 120 and 168 ms phone. Zeroes in selections.json mean no Event Timing entry above the reporting threshold. Cold interaction remains an open performance item.
+
+The opening benchmark used the same Chrome setup as above. Median desktop/mobile frame p95 was 6.6/12.5 ms. Mobile LCP was 1756, 1552 and 1672 ms (median 1672 ms vs 1696 ms before refinement). CLS was zero and menu interactions peaked at 112 ms. The two local SVG resources transferred 21,885 bytes together. Benchmark fluctuations across sessions limit direct comparisons.
+
+Final build, lint, production privacy checks, all 42 unit and 21 Chromium tests, and five original hashes passed. Added checks for rendered SVG geometry and loaded artwork alongside exact group labels. Axe sampled Frameworks and AI at four widths. All 21 text contrast samples passed across six groups and reduced-motion AI at 1440, 390 and 320 px. The studio artwork was visually checked separately. Device and Safari checks remain open.
+
+Review the 24 screenshots under the previous evidence directory in panel/review.html. Select a viewport and group. The panel subdirectory contains phase06-metrics.json, selections.json, contrast.json, axe.json and evidence/ logs. Earlier trials are separate. Await owner review of the label layout, AI wording and cold interaction timing. No publication or Phase 07.
+### First Frameworks selection · profiling and optimization · 15 December 2026
+
+Reproduced the delay in a fresh Chrome process. In the direct desktop profile, both local resources were loaded more than 3.6 seconds before the measurement and all paths had geometry. Event Timing recorded 328 ms. Layout took at most 0.92 ms, main-thread paint 0.79 ms and the longest GPU raster flush 292 ms. Hiding all eight marks for diagnosis measured 24 ms. Hiding only Phaser still took 256 ms. Hiding the first four marks measured 80 ms and hiding the last four measured 232 ms. These are separate runs with overlapping CPU and GPU work, so the numbers are not additive. WebGL calls took at most 0.1 ms on the calling thread in the desktop trace with no program compilation or linking recorded during selection.
+
+The fix extends the existing Phaser preview cache to every Frameworks mark. Seven SVGs were extracted from the sprite with identical path data and view boxes. Bootstrap keeps the same purple. Low-priority same-origin images are drawn once into small canvases as they load. The original vector remains available until its preview is ready and when canvas is unavailable. This trades seven extra local image requests and about 704 KiB of raw RGBA preview pixels for less first-use GPU work. No dependency or external request was added. See [mark provenance](cosmos/skill-marks.md).
+
+The desktop trace after caching measured 24 ms with a 15.4 ms maximum raster flush. The 4× throttled mobile trace improved from 552 ms to 224 ms with tracing active. Diagnostic traces are separate from the timed selection runs. An experiment combining lazy image loading with a different mobile submission interval made the transition slower. It was discarded. Checksums confirm the animation controller and atlas animator match their pre-investigation versions. Skill text and the constellation artwork are unchanged.
+
+The selection protocol uses three 1440 × 900 and three 390 × 844 runs, with fourfold CPU throttling and DPR 2 on mobile. Every run crosses About and Skills in both directions, returns to Skills and selects Frameworks, AI, Databases, Learning, Tools and Programming. Each value is the longest reported interaction event for that selection. Zero means below the 16 ms reporting threshold.
+
+#### Saved checkpoint · 15 December 2026 · owner review pending
+
+Local branch feat/cosmos-phase-06 at 3852fc5, uncommitted. The retained build uses the Frameworks preview cache with the original controller, shader schedule, animations and skill content. A new Chromium test verifies eight populated canvases before selection and the SVG fallback with canvas disabled.
+
+| Latest retained-build run | Frameworks | AI | Databases | Learning | Tools | Programming | Transition p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Desktop 1 | 16 | 40 | 16 | 16 | 16 | 0 | 6.3 |
+| Desktop 2 | 16 | 16 | 16 | 16 | 16 | 0 | 6.2 |
+| Desktop 3 | 24 | 24 | 16 | 24 | 16 | 0 | 17.1 |
+| Mobile 1 | 256 | 128 | 120 | 80 | 88 | 88 | 18.8 |
+| Mobile 2 | 152 | 144 | 80 | 80 | 168 | 160 | 24.3 |
+| Mobile 3 | 56 | 40 | 40 | 24 | 48 | 32 | 12.1 |
+
+All figures in ms. The first retained-build sweep passed 36/36 selections but one mobile transition reached 30 ms p95. The repeat passed 35/36 and all six frame targets. One first Frameworks tap still exceeded 200 ms, so consistent mobile performance is unresolved. The separate mobile background submission p95 values were 30.4, 36.4 and 24.1 ms. Mobile LCP measured 1992, 1840 and 1932 ms. Opening mobile frame p95 peaked at 12.2 ms and CLS was zero.
+
+Build, lint, privacy, 42 unit tests, 22 Chromium tests, eight axe samples, 21 contrast samples and five archive hashes passed. All 30 marks retained their geometry. Raster edges can differ from a vector draw. The 320 px screenshot comparison included a two-pixel scroll offset.
+
+Evidence is in ~/.codex/visualizations/2026/12/15/01a27772-c7ba-7460-9545-7e1653969b03/panel/timing/. Use preview-only.json and selections.json for the retained build, phase06-metrics.json for opening performance and trace-before/trace-after for direct profiles. The batched and lazy experiments were reverted. See review.html, geometry.txt, visual-check.json, axe.json, contrast.json and evidence/ for captures, scripts and logs.
+
+Next session should resume at the missing event-breakdown.json. Run the saved breakdown harness in isolation, identify whether the slow phone tap waits for input, JS or presentation, then retest the smallest justified change. Preserve the approved look and rerun all 36 selections, mobile opening, contrast, accessibility and regressions before approval. Physical phone, Safari, Lighthouse and field INP remain open. No publication or Phase 07.
+
+### Phase 06 mobile selection follow-up · 2026-12-15
+
+- The earlier 256 ms Frameworks event was intermittent. Before edits, first mobile taps measured 192/176/160 ms. Click dispatch began 110–150 ms after input and handlers took 6–11 ms. A tap previewed the panel during focus, adding 24–25 ms before mouseup. Restricting focus previews to focus-visible reduced this gap to 2–3 ms. Taps now select on click. Keyboard and hover previews remain available.
+- Focus alone still produced 216/208/192 ms. Pacing shader draws by actual start time produced 160/160/200 ms but mobile transition p95 reached 35–40 ms. Reverted that trial. Temporary layer isolation showed costs in both SVG and WebGL. The controller now measures button bounds during layout, skips offscreen mobile SVG updates with a 64 px glow margin and avoids redundant style writes. Preserved the SVG cache, shader schedule, animation curves, marks and skill content.
+- Production Chrome, three runs per viewport, six selections each. All 36 within 200 ms, desktop max 80 ms and mobile max 176 ms at 390 px DPR 2 with 4× CPU slowdown. First mobile Frameworks taps took 152/128/168 ms. This sample cannot rule out future spikes.
+- Mobile LCP 2064/2208/2276 ms, opening p95 20.4/18.4/17.3 ms, CLS zero throughout. Transition callback p95 desktop 25.5/24.5/23.1 ms and mobile 40.9/24.3/30.1 ms. Mobile background draw intervals reached 50.7 ms p95. The 25 ms target remains inconsistent. Separate Menu taps took 216/88/96 ms. First desktop LCP was 3004 ms, then 344/224 ms.
+- Build, lint, privacy, 42 unit tests, 23 browser tests including focus and tap ordering, five archive hashes, eight axe scans and 21 contrast states passed. Local gallery verified at four widths. Evidence under panel/timing/resume in the Phase 06 visualization folder.
+- Paused for owner review. If authorized, trace missed transition frames and Menu input on a physical phone, compare compositor and main-thread timings and check Safari. Field INP remains unverified.
+
+### Phase 06 — Final Owner Acceptance
+
+- Date: 2026-12-15
+- Status: Approved
+- All six final owner acceptance checks passed.
+- Constellation design, technology logos, ChatGPT and OpenAI Codex integration approved.
+- All 36 skill selections passed the 200 ms target.
+- 42 unit tests and 23 browser tests passed.
+- Mobile transition p95 of 24.3–40.9 ms and navigation Menu tap of 216 ms deferred to Phase 10.
+- Physical-device and Safari verification remain outstanding.
+- Approved for commit and merge.
