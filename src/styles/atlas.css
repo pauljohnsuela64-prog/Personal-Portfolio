@@ -1,0 +1,149 @@
+.atlas {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: 12px;
+  display: grid;
+  grid-template-columns: 34% 66%;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  min-height: calc(100svh - 7rem);
+  padding-block: 2rem 5rem;
+  --gold: #ffdb92;
+}
+.atlas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 43% 45% at 68% 50%, #5734a452, transparent),
+    radial-gradient(ellipse 40% 28% at 48% 60%, #143d8240, transparent);
+}
+.atlas-title { align-self: end; }
+.atlas-title p, #skill-details small {
+  font: .73rem/1.5 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  color: var(--gold);
+}
+.atlas h2 { font-size: clamp(4rem, 7vw, 7.6rem); line-height: .93; margin: 1.3rem 0 2rem; }
+.atlas h2 em { display: block; color: #d5ccff; }
+.sky { grid-area: 1 / 2 / 4 / 3; position: relative; min-height: clamp(33rem, 46vw, 45rem); }
+.sky::before, .sky::after {
+  content: "";
+  position: absolute;
+  inset: 6% 7%;
+  border: 1px dashed #c5baff33;
+  border-radius: 50%;
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+.sky::after { inset: 30% 4%; transform: rotate(20deg); border: 1px solid #c5baff20; }
+.sky button {
+  position: absolute;
+  translate: -50% -50%;
+  width: 31%;
+  z-index: 1;
+  color: #eceaff;
+  font: 500 clamp(.8rem, 1vw, 1rem)/1.25 system-ui;
+  text-shadow: 0 1px 4px #020313, 0 0 8px #020313;
+}
+.sky svg { width: 100%; height: clamp(7rem, 11vw, 11rem); overflow: visible; fill: #fff8ce; pointer-events: none; }
+.sky polyline { fill: none; stroke: #ffd27b; stroke-width: .7; stroke-dasharray: 1; opacity: .72; }
+.sky .sight { fill: none; stroke: #ffe3a5; stroke-width: .4; opacity: 0; }
+.sky button[data-lit=true] { color: var(--gold); z-index: 2; }
+.sky [data-lit=true] :is(.sight, polyline) { opacity: 1; }
+.sky [data-lit=true] span { border-bottom: 1px solid; padding-bottom: .2rem; }
+.sky button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#skill-details { display: grid; align-self: start; border-top: 1px solid #ffdb9266; padding-top: 1rem; }
+#skill-details > div {
+  margin-bottom: 1rem;
+  background: #07081980;
+  box-shadow: 0 0 18px 8px #07081980;
+}
+#skill-details > div { grid-area: 1 / 1; visibility: hidden; }
+#skill-details > .in-view { visibility: visible; }
+@media (scripting: none) {
+  #skill-details > div { grid-area: auto; visibility: visible; }
+}
+#skill-details h3 { font: clamp(1.7rem, 2.45vw, 2.6rem)/1.06 var(--display); margin: .55rem 0; }
+#skill-details p, .atlas-note { color: #cfcee4; font-size: .92rem; line-height: 1.55; }
+#skill-details ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem .35rem;
+  margin-top: 1.1rem;
+}
+#skill-details ul.ai-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#skill-details li {
+  text-align: center;
+  color: #efefff;
+  font-size: clamp(.75rem, .95vw, .88rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#skill-details :is(svg, .framework-mark) {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto .45rem;
+  object-fit: contain;
+}
+#skill-details :is([data-mark="openai"], [data-mark="ollama"], [data-mark="mysql"], [data-mark="flask"], [data-mark="github"], [data-mark="sqlite"]) {
+  color: #000;
+  background: #fff;
+  padding: 4px;
+  border-radius: 50%;
+}
+#skill-details [data-mark="openai"] { padding: 5px; }
+#skill-details [data-mark="phaser"] { width: 4rem; height: 4rem; margin-block: -1rem -.55rem; }
+.framework-mark :is(canvas, img) { width: 100%; height: 100%; object-fit: contain; }
+#skill-details [data-mark="bootstrap"] { background: white; border-radius: 50%; padding: 3px; }
+#skill-details .ai-tools li { text-wrap: balance; }
+@media (max-width: 360px), (min-width: 901px) and (max-width: 1100px) {
+  #skill-details ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.atlas-note { font-size: .8rem; color: #bcbdd6; align-self: start; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion-on] #skill-details .in-view { animation: resolve-chart .32s ease-out; }
+}
+@keyframes resolve-chart { from { opacity: .35; transform: translateY(7px); } }
+@media (max-width: 900px) {
+  .atlas { display: block; padding-top: 1rem; }
+  .atlas h2 { font-size: min(12vw, 5rem); margin: .55rem 0 1rem; }
+  .atlas h2 em { display: inline; }
+  .sky { min-height: 0; height: clamp(22rem, 88vw, 32rem); margin: 1.4rem auto 1rem; max-width: 32rem; }
+  .sky svg { height: clamp(4.6rem, 20vw, 7rem); }
+  .sky button { font-size: .75rem; width: 32%; }
+  .sky::before { inset: 9% 11%; }
+
+}
+.sky button:nth-child(1) { left: 23%; top: 17%; }
+.sky button:nth-child(2) { left: 68%; top: 15%; }
+.sky button:nth-child(3) { left: 83%; top: 49%; }
+.sky button:nth-child(4) { left: 54%; top: 81%; }
+.sky button:nth-child(5) { left: 17%; top: 69%; }
+.sky button:nth-child(6) { left: 50%; top: 46%; }
+.sky::before {
+  background: repeating-conic-gradient(#dbcfff66 0 .15deg, transparent .15deg 5deg);
+  mask-image: radial-gradient(closest-side, transparent 97%, black 97%);
+}
+.sky [data-lit=true] polyline { stroke-width: 1; }
+.sky button:is(:hover,:focus-visible) svg { opacity: 1 !important; }
+.sky button:is(:hover,:focus-visible) polyline { stroke-dashoffset: 0 !important; }
+@media (max-height: 740px) and (max-width: 900px) {
+  .sky { height: 20rem; }
+  .sky svg { height: 4.3rem; }
+}
+/* Preserve the label silhouette even as a bright particle crosses it. */
+.sky span {
+  position: relative;
+  background: #09091bba;
+  box-shadow: 0 0 7px 3px #09091bba;
+  box-decoration-break: clone;
+}
+.atlas-note { background: #06081780; box-shadow: 0 0 12px 6px #06081780; }
+html[data-motion-on] .sky svg { will-change: transform, opacity; }
+@media (max-width: 700px) {
+  .sky::before { mask-image: none; background: none; }
+}

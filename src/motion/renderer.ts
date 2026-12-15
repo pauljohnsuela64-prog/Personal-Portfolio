@@ -227,7 +227,7 @@ export function createRenderer(host: HTMLElement, invalidate: () => void): Rende
   return {
     render(frame: MotionFrame) {
       if (!gpu && !cpu) return
-      const cap = frame.active !== 'home' && frame.active !== 'about' ? 1.5 : frame.width <= 700 ? 1.22 : 1
+      const cap = frame.active !== 'home' && frame.active !== 'about' && frame.active !== 'skills' ? 1.5 : frame.width <= 700 ? 1.22 : 1
       const scale = Math.min(frame.dpr, cap, Math.sqrt(1550000 / (frame.width * frame.height))) * frame.quality
       const width = Math.max(1, Math.round(frame.width * scale))
       const height = Math.max(1, Math.round(frame.height * scale))

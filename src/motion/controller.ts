@@ -1,8 +1,11 @@
+import { createAtlasMotion } from './atlas'
 import { clamp, locateScene, scenes, type Renderer } from './scenes'
 import { createRenderer } from './renderer'
 
 export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: string) => void) {
+  const atlas = createAtlasMotion()
   const sections = scenes.map(scene => document.getElementById(scene.id))
+  const skillsIndex = scenes.findIndex(scene => scene.id === 'skills')
   const header = document.querySelector('header')
   const heading = document.getElementById('home-heading')
   const surname = heading?.querySelector('em')
@@ -31,7 +34,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   }
   let renderer: Renderer | undefined
   let firstPaint = true
-  let yieldToHeader = false
+  let yieldToControls = false
 
   function measure() {
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
@@ -42,6 +45,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
       const top = section.getBoundingClientRect().top + scrollY - offset
       return index === sections.length - 1 && end > 0 ? Math.min(top, end) : top
     })
+    atlas.measure(scrollY)
     dirty = false
   }
 
@@ -64,9 +68,9 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
       host.dataset.scene = active
     }
     if (reduced) return
-    // Give the header the next paint before submitting more full-screen GPU work.
-    if (yieldToHeader) {
-      yieldToHeader = false
+    // Give interactive controls the next paint before submitting more full-screen GPU work.
+    if (yieldToControls) {
+      yieldToControls = false
       schedule()
       return
     }
@@ -79,11 +83,12 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     }
     renderer ??= createRenderer(host, schedule)
 
-    // Count sustained pressure only while frames are consecutive.
-    slow = gap > 25 ? slow + 1 : 0
+    // During the mobile crossfade, intermittent late frames also signal pressure.
+    const crossing = innerWidth <= 700 && (scene.active === 'about' || scene.active === 'skills')
+    slow = gap > 25 ? slow + 1 : crossing ? Math.max(0, slow - .25) : 0
     fast = gap > 0 && gap < 19 ? fast + 1 : 0
-    if (slow >= 8 || fast >= 120) {
-      quality = clamp(quality + (slow ? -.2 : .1), .5, innerWidth < 700 ? .8 : 1)
+    if (slow >= (crossing ? 4 : 8) || fast >= 120) {
+      quality = clamp(quality + (fast >= 120 ? .1 : -.2), .5, innerWidth < 700 ? .8 : 1)
       slow = fast = 0
     }
     const ease = 1 - Math.exp(-delta * 8)
@@ -98,16 +103,24 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     // Keep input and scene tracking at display cadence. Avoid queuing full-screen
     // passes faster than 90 Hz, and let passive clouds drift at 30 Hz.
     const idle = scene.active === 'about' ? 32 : 50
-    const interval = moving || scene.active === 'home' ? 11 : idle
+    const atlasVisible = scene.active === 'skills' || (scene.active === 'about' && starts[skillsIndex] - scrollY < innerHeight)
+    const interval = moving || scene.active === 'home' ? (atlasVisible && innerWidth <= 700 ? 15 : 11) : idle
     if (drawn && now - drawn < interval && !needsLayout) return
     if (heading && surname && scene.active === 'home') {
       const p = scene.progress
       heading.style.transform = `translateY(${-p * 12}px) scale(${1 - p * .08})`
       surname.style.transform = `translateX(${p * 36 + pointer.x * 4}px)`
     }
+    const width = innerWidth
+    const height = innerHeight
+    if (atlasVisible) {
+      const scroll = scrollY
+      const formation = 1 - (starts[skillsIndex] - scroll) / height
+      atlas.draw(formation, elapsed, pointer.x, pointer.y, quality, scroll, height, width <= 700)
+    }
     drawn = now
     renderer.render({
-      ...scene, width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
+      ...scene, width, height, dpr: devicePixelRatio,
       delta, elapsed, velocity, pointer, quality, reducedMotion: reduced,
     })
   }
@@ -162,9 +175,11 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   window.addEventListener('hashchange', refresh, { signal })
   window.addEventListener('pageshow', refresh, { signal })
   if (!reduced) {
-    const prioritizeHeader = () => { yieldToHeader = true }
-    header?.addEventListener('pointerdown', prioritizeHeader, { passive: true, signal })
-    header?.addEventListener('click', prioritizeHeader, { signal })
+    const prioritizeControls = () => { yieldToControls = true }
+    for (const controls of [header, document.querySelector('.sky')]) {
+      controls?.addEventListener('pointerdown', prioritizeControls, { passive: true, signal })
+      controls?.addEventListener('click', prioritizeControls, { signal })
+    }
     window.addEventListener('pointermove', event => {
       target.x = clamp(event.clientX / innerWidth * 2 - 1, -1, 1)
       target.y = clamp(event.clientY / innerHeight * 2 - 1, -1, 1)
@@ -192,6 +207,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     events.abort()
     observer?.disconnect()
     cancelAnimationFrame(frame)
+    atlas.reset()
     renderer?.dispose()
     delete host.dataset.scene
   }
