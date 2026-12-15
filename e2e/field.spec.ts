@@ -88,7 +88,7 @@ test.describe('mobile disclosure during Grazing', () => {
     await page.goto('/')
     const field = page.locator('.cosmos-field')
     await expect(field).toHaveAttribute('data-particles', /[1-9]/)
-    const button = page.getByRole('button', { name: 'Menu' })
+    const button = page.getByRole('button', { name: 'Menu', exact: true })
     const links = page.getByRole('navigation', { name: 'Mobile' })
     const panel = page.locator('#mobile-navigation')
     await expect(links).toHaveCount(0)

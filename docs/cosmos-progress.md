@@ -403,3 +403,39 @@ Next session should resume at the missing event-breakdown.json. Run the saved br
 - Mobile transition p95 of 24.3–40.9 ms and navigation Menu tap of 216 ms deferred to Phase 10.
 - Physical-device and Safari verification remain outstanding.
 - Approved for commit and merge.
+
+### Phase 07 · Project gallery and case studies · 2026-12-15
+
+Started from clean feat/cosmos-phase-07 at 0495d97, the Phase 06 merge through PR #15. Git history superseded the earlier local handoff. Used the owner's attached screenshot for the layout, keeping the approved site navigation and motion controls.
+
+- One case study at a time with the original eight records, category filter, features, technologies, limitations, source attribution and AI disclosure. Seven public repositories and the BiteMenu and Fortress Defense demos returned HTTP 200 on December 15. PolPol AI retains its private-source label.
+- Five existing previews plus the local BiteMenu and Monster Hatchery captures and a privacy-safe crop of the Help Desk dashboard. See docs/project-evidence.md. No additional runtime dependency, service or paid asset.
+- Previous/next, eight direct indicators, arrow keys within Projects, touch gestures, polite status, reduced motion, image failure fallback and a static list without scripting. Direct links use `?project=company-erp#projects`. The shared controller drives reversible entry and quality-dependent desktop drift. The carousel prepares adjacent images near the viewport.
+- Evidence is in the local Phase 07 visualization folder. review.html switches between eight projects and four widths. 1440.webm and 390.webm show scrolling in both directions. The recordings document the design before the final input scheduling changes.
+
+#### Benchmarks
+
+Chrome 158 production previews, three runs each at 1440 × 900 and 390 × 844. Phone emulation used DPR 2 and 4× CPU slowdown. Opening runs used a cold cache and 150 ms latency with 200 kB/s download on mobile. Phase 06 had no carousel. Compare its opening scenario directly and report gallery interactions separately.
+
+| Opening measurement | Phase 06 | Phase 07 |
+| --- | --- | --- |
+| Mobile LCP, ms | 1652 / 1004 / 1056 | 1608 / 1728 / 1596 |
+| Mobile frame p95, ms | 17.4 / 6.2 / 6.2 | 14.6 / 18.2 / 15.2 |
+| Desktop frame p95, ms | 6.3 / 6.3 / 9.7 | 6.4 / 14.0 / 14.4 |
+| Mobile Menu, ms | 192 / 40 / 40 | 112 / 72 / 72 |
+| CLS | 0 | 0 |
+
+Mobile median LCP rose from 1056 to 1608 ms. The opening remained within budget. These measurements preceded a final change confined to the Projects controls and stage. Transition and input timings are lab samples, not field INP. First switches varied across runs. After adjacent decoding, 46/48 met 200 ms with a 232 ms desktop PolPol AI switch and 208 ms mobile Driver Audit tap. A targeted follow-up confirmed all eight images loaded and measured only 1–2 ms in desktop click handlers. The mobile click arrived 105 ms after input and took 26 ms to process. The final trial avoids redundant transform writes, drops the phone stage transform at rest and sets touch-action on the controls.
+
+Latest transition runs (touch/perf.json) measured 47/48 switches within 200 ms. All 24 phone selections passed with first taps of 176/200/168 ms. The first desktop Driver Audit switch took 240 ms. Desktop entry p95 was 6.4/6.3/26.9 ms and reverse 10.1/14.3/26.0 ms. Mobile entry p95 was 26.6/28.0/28.7 ms and reverse 26.9/27.3/18.1 ms. Earlier transition sweeps peaked at 21.8 ms on mobile. The 25 ms target is inconsistent and the interaction target remains open. Recording sessions were separate from benchmarks.
+
+Build, lint, privacy, five Grazing hashes, 44 unit tests and 26 browser tests passed. A navigation underline failure during concurrent capture passed in the subsequent browser run and the nine focused tests after the last input change. Axe found no violations in 32 carousel states. Text contrast passed 64 sampled viewport positions. Gallery image decoding and playback of both recordings verified.
+
+Paused for owner review. Next, if authorized, profile cold Driver Audit raster and compositor work and compare the transition on physical mobile hardware under controlled load. Safari and field INP remain unverified. No publishing or Phase 08.
+
+### Phase 07 — Owner Acceptance
+
+- All ten manual acceptance checks passed.
+- Approved cinematic single-project showcase with eight authentic project screenshots.
+- Owner approved deferral of documented performance exceptions to Phase 10.
+- Approved for Git publication and merge following successful CI verification.
