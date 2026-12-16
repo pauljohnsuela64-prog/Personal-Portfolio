@@ -63,8 +63,8 @@ export default function App() {
           <Skills />
           <Projects />
           <Experience />
-          <Contact />
         </Container>
+        <Contact />
       </main>
       <Footer />
     </>

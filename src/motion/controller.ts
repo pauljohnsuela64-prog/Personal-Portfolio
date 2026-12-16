@@ -1,9 +1,11 @@
+import { createClosingMotion } from './closing'
 import { createAtlasMotion } from './atlas'
 import { clamp, locateScene, scenes, type Renderer } from './scenes'
 import { createRenderer } from './renderer'
 
 export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: string) => void) {
   const atlas = createAtlasMotion()
+  const closing = createClosingMotion()
   const sections = scenes.map(scene => document.getElementById(scene.id))
   const skillsIndex = scenes.findIndex(scene => scene.id === 'skills')
   const projectIndex = scenes.findIndex(scene => scene.id === 'projects')
@@ -22,7 +24,6 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   let velocity = 0
   let active = ''
   let destination = ''
-  let settleTimer = 0
   let quality = window.innerWidth < 700 ? .8 : 1
   let slow = 0
   let fast = 0
@@ -49,6 +50,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
       return index === sections.length - 1 && end > 0 ? Math.min(top, end) : top
     })
     atlas.measure(scrollY)
+    closing.measure(scrollY)
     dirty = false
   }
 
@@ -61,10 +63,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     previous = now
     elapsed += delta
     const scene = locateScene(starts, scrollY, end)
-    if (scene.active === destination) {
-      destination = ''
-      clearTimeout(settleTimer)
-    }
+    if (scene.active === destination) destination = ''
     if (scene.active !== active) {
       active = scene.active
       if (!destination) onScene(active)
@@ -133,6 +132,9 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
         stageTransform = transform
       }
     }
+    if (scene.active === 'projects' || scene.active === 'experience' || scene.active === 'contact') {
+      closing.draw(scrollY, height, quality)
+    }
     drawn = now
     renderer.render({
       ...scene, width, height, dpr: devicePixelRatio,
@@ -148,18 +150,12 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     target.x = target.y = 0
     schedule()
   }
-  // Anchor intent affects only the header. The renderer follows every scene.
+  // A busy frame can delay scroll events mid-flight. Keep the requested link
+  // selected until its scene arrives or the user takes over scrolling.
   function resumeTracking() {
     if (!destination) return
-    clearTimeout(settleTimer)
     destination = ''
     if (active) onScene(active)
-  }
-
-  function waitForScrollToSettle() {
-    // Recover from an interrupted or clamped scroll even without scrollend.
-    clearTimeout(settleTimer)
-    settleTimer = window.setTimeout(resumeTracking, 200)
   }
 
   document.addEventListener('click', event => {
@@ -170,7 +166,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     if (!scenes.some(scene => scene.id === id)) return
     destination = id
     onScene(id)
-    waitForScrollToSettle()
+    schedule()
   }, { signal })
 
   window.addEventListener('wheel', resumeTracking, { passive: true, signal })
@@ -182,12 +178,15 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) resumeTracking()
   }, { signal })
   window.addEventListener('scroll', () => {
-    if (destination) waitForScrollToSettle()
     if (scrollY === lastScroll || !observer) dirty = true
     schedule()
   }, { passive: true, signal })
   window.addEventListener('resize', refresh, { signal })
-  window.addEventListener('hashchange', refresh, { signal })
+  window.addEventListener('hashchange', () => {
+    // Back/Forward can supersede a click without wheel, touch or key input.
+    if (destination && location.hash !== '#' + destination) resumeTracking()
+    refresh()
+  }, { signal })
   window.addEventListener('pageshow', refresh, { signal })
   if (!reduced) {
     const prioritizeControls = () => { yieldToControls = true }
@@ -218,11 +217,11 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   return () => {
     heading?.style.removeProperty('transform')
     surname?.style.removeProperty('transform')
-    clearTimeout(settleTimer)
     events.abort()
     observer?.disconnect()
     cancelAnimationFrame(frame)
     stage?.style.removeProperty('transform')
+    closing.reset()
     atlas.reset()
     renderer?.dispose()
     delete host.dataset.scene

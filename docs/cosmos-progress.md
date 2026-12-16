@@ -439,3 +439,69 @@ Paused for owner review. Next, if authorized, profile cold Driver Audit raster a
 - Approved cinematic single-project showcase with eight authentic project screenshots.
 - Owner approved deferral of documented performance exceptions to Phase 10.
 - Approved for Git publication and merge following successful CI verification.
+
+### Phase 08 · The Journey and The Final Horizon · 2026-12-16
+
+Started on clean feat/cosmos-phase-08 at 320610d, the Phase 07 merge through PR #16. GitHub reported success for the Portfolio checks run on 86506ae. The preceding local handoff predates the owner acceptance and merge.
+
+- Experience retains the two original internship records and duties, education status, expected graduation and unavailable résumé. No additional qualifications or skill claims were inferred. Golden timeline nodes, a growing line and staggered text follow the viewport in both directions.
+- Contact uses the owner’s closing headline, existing entry-level interest statement and only the verified GitHub profile. The full-width planetary arc, atmosphere and sun use CSS gradients. A seeded texture is drawn once near the horizon at adaptive quality. The existing renderer continues to handle stars and pointer response. No new runtime dependency, asset request, model or animation loop.
+- The shared controller measures milestones at layout changes, updates scroll progress and clears motion styles on teardown. Static and reduced-motion views retain all content and the CSS sunrise. Narrow-screen and keyboard coverage includes missing canvas support and disabled JavaScript.
+
+#### Phase 07 comparison
+
+Production Chrome previews used the same opening script on the merge checkout and this branch. Three fresh contexts at 1440 × 900 and 390 × 844, plus a 1280 startup check. Mobile emulation used DPR 2, 4× CPU slowdown and 150 ms latency at 200 kB/s for opening. Values in milliseconds except CLS.
+
+| Measurement | Phase 07 | Phase 08 |
+| --- | --- | --- |
+| Mobile LCP | 1768 / 1840 / 948 | 1520 / 2096 / 1700 |
+| Mobile opening frame p95 | 12.3 / 12.2 / 6.4 | 6.9 / 12.2 / 12.1 |
+| Desktop opening frame p95 | 6.3 / 6.4 / 6.4 | 6.3 / 6.4 / 6.5 |
+| Mobile Menu event duration | 72 / 72 / 32 | 56 / 136 / 72 |
+| CLS | 0 | 0 |
+
+Separate Phase 08 sweeps scrolled from Projects to Contact and back over 4.8 seconds each way. Desktop frame interval p95 was 6.4 ms both ways in all runs. Phone forward p95 was 12.3/12.3/12.3 ms and reverse was 12.2/12.2/11.9 ms. GitHub control activation peaked at 16 ms desktop and 56 ms mobile with outbound navigation prevented. These measure animation callbacks and lab events, not full-screen shader cadence, field INP or external page load. Benchmarks preceded final text backdrop polishing. Video recording was separate.
+
+#### Verification and review
+
+Build, lint, production privacy, all five Grazing SHA-256 hashes, 44 unit tests and 29 browser tests passed. Eight scoped axe scans across 1440, 768, 390 and 320 px found no violations or horizontal overflow. Two initial contact contrast failures led to a darker local text backdrop. Final sampling across 36 scene positions produced 402 passing text readings, with minima of 5.79 for normal text and 3.61 for large text. The scroll test now checks the actual timeline and sunrise positions instead of expecting full illumination at a section anchor.
+
+Owner review is pending. Preserve all Phase 10 exceptions, including intermittent CI failures, earlier Menu and transition outliers, and the Phase 07 cold Driver Audit switch. No physical phone, Safari, field INP or new hosted CI run was verified. The local Phase 08 review gallery has four viewport widths, reduced-motion views, benchmark evidence and two transition recordings. No publication or Phase 09 work.
+
+### Phase 08 — Owner Acceptance
+
+- All nine manual acceptance checks passed.
+- The Journey and The Final Horizon visual experiences approved.
+- All six major COSMOS visual sections are implemented.
+- Outstanding verification, final-build performance measurements and documented exceptions are deferred to Phase 10.
+- Approved for Git publication and merge following successful CI verification.
+
+### Phase 08 · PR #17 discovery CI investigation · 2026-12-16
+
+Both attempts of [Actions run 49713288828](https://github.com/pauljohnsuela64-prog/Personal-Portfolio/actions/runs/49713288828) on fc40f9d failed at the original e2e/discovery.spec.ts:26. Jobs [153138793819](https://github.com/pauljohnsuela64-prog/Personal-Portfolio/actions/runs/49713288828/job/153138793819) and [153141094145](https://github.com/pauljohnsuela64-prog/Personal-Portfolio/actions/runs/49713288828/job/153141094145) each passed the other 28 tests. The five-second predicate expired without a returned pixel count.
+
+**Cause and reproduction.** With the production preview, CI=true, Playwright Chromium 1255, two workers and Windows process affinity restricted to two logical CPUs, the original check failed 4/4. Under one logical CPU both failed again. Playwright API tracing showed a locator screenshot returning after six seconds and another interrupted by teardown. The assertion paid for element stability, full 1440 × 900 screenshot capture, PNG transfer and decoding before examining a small region. This cost is sensitive to contention with SwiftShader. The hosted logs do not include per-call timing. Attribution is based on reproducing the same failure locally.
+
+The controller sets data-scene during scroll tracking before submitting the draw. The instrumented renderer progressed from Home to About and continued drawing as quality stepped from 1440 to 1152 and eventually 720 backing pixels wide. Completed original captures contained 5013 and 5017 bright pixels. No missing shader pass or low-quality color failure was observed.
+
+**Fix.** Only the test helper changed. Capture the composited viewport rectangle (720, 132, 720, 372) before encoding and resize to 150 × 62. This maps exactly to the previous (150, 22, 150, 62) sample in a 300 × 150 representation of the fixed viewport. The input drops from 1,296,000 to 267,840 pixels. Retain the color predicate, both strict thresholds, About and Home scene checks, fallback test and five-second budget. No retry, browser flag, renderer or workflow change.
+
+**Verification.** Identical frozen frames gave zero differing RGBA bytes across all 9,300 sampled pixels for each case. Old and new counts were 4950 for WebGL About, 0 for Home and 4102 for Canvas2D About. The fixed check passed 2/2 under one logical CPU and 10/10 under two, with two workers throughout. All 29 browser tests and 44 unit tests passed. Production build, lint and privacy passed. Chrome mobile opening samples were 1488/1692/1652 ms LCP, 15.2/16.7/14.0 ms frame p95 and 104/64/56 ms maximum Menu duration. Desktop p95 peaked at 12.3 ms and CLS stayed zero. No new axe errors or overflow in the benchmark.
+
+Evidence is saved locally in ci17 under the COSMOS visualization folder. Hosted Ubuntu verification remains pending owner publication. The previous Phase 06 and Phase 07 performance exceptions remain open for Phase 10. Stopped at PR #17 owner review.
+
+### Phase 08 · PR #17 navigation underline · 2026-12-16
+
+[Actions run 49716359582, job 153148933521](https://github.com/pauljohnsuela64-prog/Personal-Portfolio/actions/runs/49716359582/job/153148933521) checked 5c6a587. The discovery optimization passed. The only failure was field.spec.ts:133. With Contact selected, aria-current changed to Experience and back before any manual scroll. This matches the intermittent Phase 07 symptom.
+
+**Cause.** The controller highlighted the requested anchor immediately but also armed a 200 ms inactivity timer on click and every scroll. Smooth scrolling can continue while main-thread scroll events and animation callbacks are delayed. When that timer ran, resumeTracking cleared the destination and published the last sampled scene. The next frame could then highlight an intermediate scene before the browser reached the anchor. This happened before the rendering quality and draw scheduling decisions. The GitHub log contains the resulting sequence. The timing diagnosis comes from local reproduction.
+
+**Evidence.** With CI=true, production preview, Playwright Chromium and two workers restricted to two logical CPUs on Windows, both original focused tests failed. Histories included #contact,#about,#experience,#contact and #contact,#home,#experience,#contact. In one instrumented run, the scroll at 3038 ms reached 1289 px. The timer fired at 3243 ms, the header returned to Home at 3245 ms and the next scroll arrived at 3369 ms at 4108 px. The field entered Experience and the header followed before Contact. A new fake-clock test also failed against the original controller after 350 ms at Experience.
+
+**Fix.** Removed the inactivity timer. Each click immediately selects the newest destination and schedules the existing frame loop, including for reduced motion and same-scene navigation. Scene sampling continues independently. The destination releases when the measured scene matches, on existing manual input signals, or if a different URL fragment supersedes it. A later wheel, key or touch can therefore change the underline normally. No shader, scene geometry, CSS, CI configuration, discovery test, existing assertion or timeout changed.
+
+**Verification.** The instrumented failure changed from 6/6 incorrect histories to 6/6 Contact-only histories while intermediate field scenes still rendered. Six normal and six CPU-limited focused runs passed after timer removal. With the additional history guard, all 12 uninstrumented two-CPU runs passed line 133. Two of those 12 timed out later at line 141 with the field still at Projects after a wheel gesture and keyboard Home. Both instrumented follow-ups (10 and 14 runs) passed the whole sequence. The cause of the later timeout is unconfirmed. No retries were counted as replacements for failures. Rapid navigation, keyboard and phone touch under both motion settings passed 4/4. Unit tests passed 46/46 and the complete two-worker browser suite passed 29/29. Build, lint, privacy and five archive SHA-256 checks passed.
+
+Three desktop and three 4× CPU-throttled mobile samples recorded desktop p95 frame intervals of 12.4/9.1/11.8 ms and mobile 12.1/16.7/22.8 ms. Mobile LCP was 2312/2316/2340 ms, menu interactions peaked at 120 ms and CLS was zero. Desktop LCP was 3660/488/368 ms including cold startup. No new axe violations, overflow or page errors in the samples. Existing Phase 10 exceptions remain open.
+
+**Review gate.** Local evidence in the nav17 folder referenced by the workspace handoff. Hosted CI still describes 5c6a587. Inspect the pending diff before publication and check the new head separately after authorization. If line 141 recurs, capture wheel, Enter, scrollend, hash, scroll position and frame timing on the failing run. No Phase 09 work.
