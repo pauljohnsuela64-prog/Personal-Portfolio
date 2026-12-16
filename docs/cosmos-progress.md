@@ -439,3 +439,39 @@ Paused for owner review. Next, if authorized, profile cold Driver Audit raster a
 - Approved cinematic single-project showcase with eight authentic project screenshots.
 - Owner approved deferral of documented performance exceptions to Phase 10.
 - Approved for Git publication and merge following successful CI verification.
+
+### Phase 08 · The Journey and The Final Horizon · 2026-12-16
+
+Started on clean feat/cosmos-phase-08 at 320610d, the Phase 07 merge through PR #16. GitHub reported success for the Portfolio checks run on 86506ae. The preceding local handoff predates the owner acceptance and merge.
+
+- Experience retains the two original internship records and duties, education status, expected graduation and unavailable résumé. No additional qualifications or skill claims were inferred. Golden timeline nodes, a growing line and staggered text follow the viewport in both directions.
+- Contact uses the owner’s closing headline, existing entry-level interest statement and only the verified GitHub profile. The full-width planetary arc, atmosphere and sun use CSS gradients. A seeded texture is drawn once near the horizon at adaptive quality. The existing renderer continues to handle stars and pointer response. No new runtime dependency, asset request, model or animation loop.
+- The shared controller measures milestones at layout changes, updates scroll progress and clears motion styles on teardown. Static and reduced-motion views retain all content and the CSS sunrise. Narrow-screen and keyboard coverage includes missing canvas support and disabled JavaScript.
+
+#### Phase 07 comparison
+
+Production Chrome previews used the same opening script on the merge checkout and this branch. Three fresh contexts at 1440 × 900 and 390 × 844, plus a 1280 startup check. Mobile emulation used DPR 2, 4× CPU slowdown and 150 ms latency at 200 kB/s for opening. Values in milliseconds except CLS.
+
+| Measurement | Phase 07 | Phase 08 |
+| --- | --- | --- |
+| Mobile LCP | 1768 / 1840 / 948 | 1520 / 2096 / 1700 |
+| Mobile opening frame p95 | 12.3 / 12.2 / 6.4 | 6.9 / 12.2 / 12.1 |
+| Desktop opening frame p95 | 6.3 / 6.4 / 6.4 | 6.3 / 6.4 / 6.5 |
+| Mobile Menu event duration | 72 / 72 / 32 | 56 / 136 / 72 |
+| CLS | 0 | 0 |
+
+Separate Phase 08 sweeps scrolled from Projects to Contact and back over 4.8 seconds each way. Desktop frame interval p95 was 6.4 ms both ways in all runs. Phone forward p95 was 12.3/12.3/12.3 ms and reverse was 12.2/12.2/11.9 ms. GitHub control activation peaked at 16 ms desktop and 56 ms mobile with outbound navigation prevented. These measure animation callbacks and lab events, not full-screen shader cadence, field INP or external page load. Benchmarks preceded final text backdrop polishing. Video recording was separate.
+
+#### Verification and review
+
+Build, lint, production privacy, all five Grazing SHA-256 hashes, 44 unit tests and 29 browser tests passed. Eight scoped axe scans across 1440, 768, 390 and 320 px found no violations or horizontal overflow. Two initial contact contrast failures led to a darker local text backdrop. Final sampling across 36 scene positions produced 402 passing text readings, with minima of 5.79 for normal text and 3.61 for large text. The scroll test now checks the actual timeline and sunrise positions instead of expecting full illumination at a section anchor.
+
+Owner review is pending. Preserve all Phase 10 exceptions, including intermittent CI failures, earlier Menu and transition outliers, and the Phase 07 cold Driver Audit switch. No physical phone, Safari, field INP or new hosted CI run was verified. The local Phase 08 review gallery has four viewport widths, reduced-motion views, benchmark evidence and two transition recordings. No publication or Phase 09 work.
+
+### Phase 08 — Owner Acceptance
+
+- All nine manual acceptance checks passed.
+- The Journey and The Final Horizon visual experiences approved.
+- All six major COSMOS visual sections are implemented.
+- Outstanding verification, final-build performance measurements and documented exceptions are deferred to Phase 10.
+- Approved for Git publication and merge following successful CI verification.

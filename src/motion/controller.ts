@@ -1,9 +1,11 @@
+import { createClosingMotion } from './closing'
 import { createAtlasMotion } from './atlas'
 import { clamp, locateScene, scenes, type Renderer } from './scenes'
 import { createRenderer } from './renderer'
 
 export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: string) => void) {
   const atlas = createAtlasMotion()
+  const closing = createClosingMotion()
   const sections = scenes.map(scene => document.getElementById(scene.id))
   const skillsIndex = scenes.findIndex(scene => scene.id === 'skills')
   const projectIndex = scenes.findIndex(scene => scene.id === 'projects')
@@ -49,6 +51,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
       return index === sections.length - 1 && end > 0 ? Math.min(top, end) : top
     })
     atlas.measure(scrollY)
+    closing.measure(scrollY)
     dirty = false
   }
 
@@ -132,6 +135,9 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
         stage.style.transform = transform
         stageTransform = transform
       }
+    }
+    if (scene.active === 'projects' || scene.active === 'experience' || scene.active === 'contact') {
+      closing.draw(scrollY, height, quality)
     }
     drawn = now
     renderer.render({
@@ -223,6 +229,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     observer?.disconnect()
     cancelAnimationFrame(frame)
     stage?.style.removeProperty('transform')
+    closing.reset()
     atlas.reset()
     renderer?.dispose()
     delete host.dataset.scene
