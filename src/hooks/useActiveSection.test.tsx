@@ -92,3 +92,53 @@ it('selects the destination immediately and lets manual scrolling interrupt it',
   fireEvent.touchMove(window)
   expect(about).toHaveAttribute('aria-current', 'location')
 })
+
+it('keeps the latest anchor across a long frame and resumes tracking on arrival', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    render(<App />)
+    flush()
+    const nav = within(screen.getByRole('navigation', { name: 'Primary' }))
+    const contact = nav.getByRole('link', { name: 'Contact' })
+    const experience = nav.getByRole('link', { name: 'Experience' })
+    fireEvent.click(experience)
+    fireEvent.click(contact)
+    expect(contact).toHaveAttribute('aria-current', 'location')
+
+    tops = { home: -4000, about: -3000, skills: -2000, projects: -1000, experience: 90, contact: 900 }
+    fireEvent.scroll(window)
+    flush()
+    act(() => vi.advanceTimersByTime(350))
+    expect(contact).toHaveAttribute('aria-current', 'location')
+    expect(experience).not.toHaveAttribute('aria-current')
+
+    tops.contact = 90
+    fireEvent.scroll(window)
+    flush()
+    tops.contact = 900
+    fireEvent.scroll(window)
+    flush()
+    expect(experience).toHaveAttribute('aria-current', 'location')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('releases a pending selection if history restores a different fragment', () => {
+  render(<App />)
+  flush()
+  const nav = within(screen.getByRole('navigation', { name: 'Primary' }))
+  fireEvent.click(nav.getByRole('link', { name: 'Contact' }))
+  tops.about = 90
+  fireEvent.scroll(window)
+  flush()
+  const original = location.href
+  try {
+    history.replaceState(null, '', '#about')
+    fireEvent(window, new HashChangeEvent('hashchange'))
+    flush()
+    expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'location')
+  } finally {
+    history.replaceState(null, '', original)
+  }
+})
