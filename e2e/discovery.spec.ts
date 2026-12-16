@@ -3,14 +3,16 @@ import { expect, test, type Page } from '@playwright/test'
 test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } })
 
 async function violetLight(page: Page) {
-  const image = await page.locator('.cosmos-field').screenshot()
+  // The fixed field fills the 1440 × 900 viewport. Clip before PNG encoding
+  // to the same (150, 22, 150, 62) region of the 300 × 150 reference image.
+  const image = await page.screenshot({ clip: { x: 720, y: 132, width: 720, height: 372 } })
   return page.evaluate(async data => {
     const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0))
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')!
-    ctx.drawImage(bitmap, 0, 0, 300, 150)
-    const pixels = ctx.getImageData(150, 22, 150, 62).data
+    ctx.drawImage(bitmap, 0, 0, 150, 62)
+    const pixels = ctx.getImageData(0, 0, 150, 62).data
     let bright = 0
     for (let i = 0; i < pixels.length; i += 4) {
       if (pixels[i + 2] > 60 && pixels[i + 2] > pixels[i] * 1.25) bright++

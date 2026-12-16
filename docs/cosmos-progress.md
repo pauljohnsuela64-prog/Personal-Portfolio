@@ -475,3 +475,17 @@ Owner review is pending. Preserve all Phase 10 exceptions, including intermitten
 - All six major COSMOS visual sections are implemented.
 - Outstanding verification, final-build performance measurements and documented exceptions are deferred to Phase 10.
 - Approved for Git publication and merge following successful CI verification.
+
+### Phase 08 · PR #17 discovery CI investigation · 2026-12-16
+
+Both attempts of [Actions run 49713288828](https://github.com/pauljohnsuela64-prog/Personal-Portfolio/actions/runs/49713288828) on fc40f9d failed at the original e2e/discovery.spec.ts:26. Jobs [153138793819](https://github.com/pauljohnsuela64-prog/Personal-Portfolio/actions/runs/49713288828/job/153138793819) and [153141094145](https://github.com/pauljohnsuela64-prog/Personal-Portfolio/actions/runs/49713288828/job/153141094145) each passed the other 28 tests. The five-second predicate expired without a returned pixel count.
+
+**Cause and reproduction.** With the production preview, CI=true, Playwright Chromium 1255, two workers and Windows process affinity restricted to two logical CPUs, the original check failed 4/4. Under one logical CPU both failed again. Playwright API tracing showed a locator screenshot returning after six seconds and another interrupted by teardown. The assertion paid for element stability, full 1440 × 900 screenshot capture, PNG transfer and decoding before examining a small region. This cost is sensitive to contention with SwiftShader. The hosted logs do not include per-call timing. Attribution is based on reproducing the same failure locally.
+
+The controller sets data-scene during scroll tracking before submitting the draw. The instrumented renderer progressed from Home to About and continued drawing as quality stepped from 1440 to 1152 and eventually 720 backing pixels wide. Completed original captures contained 5013 and 5017 bright pixels. No missing shader pass or low-quality color failure was observed.
+
+**Fix.** Only the test helper changed. Capture the composited viewport rectangle (720, 132, 720, 372) before encoding and resize to 150 × 62. This maps exactly to the previous (150, 22, 150, 62) sample in a 300 × 150 representation of the fixed viewport. The input drops from 1,296,000 to 267,840 pixels. Retain the color predicate, both strict thresholds, About and Home scene checks, fallback test and five-second budget. No retry, browser flag, renderer or workflow change.
+
+**Verification.** Identical frozen frames gave zero differing RGBA bytes across all 9,300 sampled pixels for each case. Old and new counts were 4950 for WebGL About, 0 for Home and 4102 for Canvas2D About. The fixed check passed 2/2 under one logical CPU and 10/10 under two, with two workers throughout. All 29 browser tests and 44 unit tests passed. Production build, lint and privacy passed. Chrome mobile opening samples were 1488/1692/1652 ms LCP, 15.2/16.7/14.0 ms frame p95 and 104/64/56 ms maximum Menu duration. Desktop p95 peaked at 12.3 ms and CLS stayed zero. No new axe errors or overflow in the benchmark.
+
+Evidence is saved locally in ci17 under the COSMOS visualization folder. Hosted Ubuntu verification remains pending owner publication. The previous Phase 06 and Phase 07 performance exceptions remain open for Phase 10. Stopped at PR #17 owner review.
