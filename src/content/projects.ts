@@ -49,7 +49,7 @@ export const projects: Project[] = [
     description: 'A Python desktop application for organizing technical requests and tracking their progress.',
     technologies: ['Python', 'Tkinter', 'MySQL'],
     features: ['Ticket creation, search, and assignment', 'Status updates and ticket notes', 'Dashboard and reports'],
-    limitation: 'Repository screenshots contain named records and are omitted pending a privacy-reviewed replacement.',
+    limitation: 'The full dashboard is withheld to protect account and ticket information.',
     repositoryUrl: 'https://github.com/pauljohnsuela64-prog/IT-Helpdesk-Ticketing-System',
   },
   {
