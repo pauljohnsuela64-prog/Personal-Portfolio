@@ -570,3 +570,22 @@ PR #18 merged at 310f8bc. Continued on feat/cosmos-phase-10. See [the Phase 10 a
 - Physical-device, actual Safari, field INP and assistive-technology verification limitations acknowledged.
 - Approved for Git publication and merge following successful hosted CI verification.
 - Phase 11 remains pending.
+
+## Phase 11 · Final verification and deployment preparation · 20 December 2026
+
+**Ready for owner review. No publication authorized.** GitHub confirmed PR #19 merged Phase 10 at 1444c54. The existing branch feat/cosmos-phase-11 was clean at that merge. This supersedes the Phase 10 handoff. The merge check succeeded. The candidate is local and uncommitted.
+
+- Prepared v2.0.0 in the package and lockfile without changing dependencies. Updated the README and draft release notes. Added a [release report and manual acceptance checklist](cosmos-phase-11.md), [deployment and rollback guide](deployment.md) and read-only local or hosted smoke checks. The existing JPEG now declares its actual Open Graph type and dimensions. Clarified the cropped Help Desk screenshot note. Preserved the six scenes, artwork, controls, motion policy, previous CI fixes and thresholds.
+- Compared rendered personal information, six groups with 30 skill entries, both internships, education, AI acknowledgment and all eight case studies with the source records. Verified screenshots, alt text, canonical and sharing data, favicon, crawl policy and all five headers. Seven public repository links, two demos and the public GitHub contact returned HTTP 200. PolPol AI has no public source link. No résumé PDF or private contact action shipped.
+- Production build, lint, privacy, 50 unit and 34 Chromium tests passed. The default runner needed preview cleanup on Windows after its workers exited. A two-worker rerun passed 34/34 and exited normally. Both smoke modes passed locally. Focused Chromium, Firefox and WebKit checks passed at three widths. Six viewport accessibility checks, 140 contrast samples and all five archive checks passed. The local gallery contains 30 scene screenshots, two silent tours, the project originals and a sharing illustration.
+- Read-only inspection found an existing Ready production deployment on Vercel. Production tracks main and uses Node 26.x, while GitHub Actions and local verification used Node 24. Confirm the candidate in a separately authorized preview. No new deployment or release was made.
+- Retain all [Phase 10 exceptions](cosmos-phase-10.md), including cold driver stalls, mobile transitions, carousel outliers, Lighthouse variability and historical CI misses. Physical phones, Safari, assistive-technology user testing, field INP, hosted candidate CI and real sharing crawlers remain unverified. The PolPol handoff locates local evidence. Await owner review before any commit, push, merge, deployment, tag or release.
+
+### Phase 11 — Release Candidate Owner Acceptance
+
+- All twelve release-candidate manual acceptance checks passed.
+- Final visual experience, content and functionality approved.
+- Version 2.0.0 release documentation approved.
+- Documented performance exceptions and verification limitations accepted.
+- Authorized to commit and publish the release candidate for hosted CI and preview verification only.
+- Production deployment, merge, release tagging and GitHub release publication require separate owner approval.

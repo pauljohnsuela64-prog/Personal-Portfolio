@@ -27,6 +27,9 @@ export default defineConfig({
         'og:title': title,
         'og:description': profile.description,
         'og:image': socialImage,
+        'og:image:type': 'image/jpeg',
+        'og:image:width': '800',
+        'og:image:height': '1000',
         'og:image:alt': `Portrait of ${profile.name}`,
       }).map(([property, content]) => ({ tag: 'meta', attrs: { property, content } })),
       ...Object.entries({
