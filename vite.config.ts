@@ -19,6 +19,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), {
     name: 'portfolio-metadata',
     transformIndexHtml: () => [
+      { tag: 'meta', attrs: { charset: 'UTF-8' } },
       { tag: 'link', attrs: { rel: 'canonical', href: productionUrl } },
       ...Object.entries({
         'og:type': 'website',

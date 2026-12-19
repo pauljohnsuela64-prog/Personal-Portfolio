@@ -23,7 +23,7 @@
 .project-mast h2 { font: 500 clamp(3.2rem, 7.25vw, 6.9rem)/1 var(--display); letter-spacing: -.06em; margin-top: .75rem; }
 .project-mast em { color: #c3b5ae; }
 .project-mast > p { width: 23%; color: #b6b3c5; line-height: 1.55; margin-bottom: .35em; }
-#project-results { touch-action: pan-y pinch-zoom; display: grid; padding-block: clamp(2rem, 2.5vw, 2.5rem) clamp(2rem, 4vw, 4rem); }
+#project-results { contain: layout; touch-action: pan-y pinch-zoom; display: grid; padding-block: clamp(2rem, 2.5vw, 2.5rem) clamp(2rem, 4vw, 4rem); }
 .project-slide {
   grid-area: 1 / 1;
   min-width: 0;
@@ -58,7 +58,7 @@
 .project-copy .project-actions { padding: 0; }
 .project-actions a.button { border-radius: 0; background: #f3ebe3; border: 1px solid transparent; color: #11111c; }
 .project-actions a.button:hover { background: var(--gold); }
-.project-controls { border-top: var(--rule); padding-top: 1.25rem; gap: 1rem; }
+.project-controls { contain: layout; border-top: var(--rule); padding-top: 1.25rem; gap: 1rem; }
 .project-controls button { touch-action: manipulation; min-height: 44px; cursor: pointer; }
 .project-controls > button { display: flex; gap: .75rem; align-items: center; justify-content: center; padding: .5rem 1.2rem; border: var(--rule); }
 .project-controls > button span { font: 1.5rem var(--display); }
@@ -70,7 +70,7 @@
 .project-controls strong { font: 1.55rem var(--display); color: var(--gold); }
 .project-stops button { width: clamp(24px, 2vw, 32px); display: grid; place-items: center; }
 .project-stops button::after { content: ""; width: 80%; height: 3px; background: #888699; }
-.project-stops button:is(:hover,[aria-pressed=true])::after { background: var(--gold); height: 5px; }
+.project-stops button:is(:hover,[aria-pressed=true])::after { background: var(--gold); transform: scaleY(1.666667); }
 .project-footer { margin-top: 3rem; gap: 2rem; justify-content: space-between; }
 .project-footer select { background: #101325; padding: .5rem; min-height: 44px; font-size: .85rem; }
 .project-note { max-width: 48rem; text-align: right; margin: 0; }

@@ -15,7 +15,7 @@ export default function App() {
   const nameParts = profile.name.split(' ')
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main" tabIndex={0}>Skip to content</a>
       <Header />
       <main id="main" tabIndex={-1}>
         <section id="home" className="hero" aria-labelledby="home-heading" tabIndex={-1}>

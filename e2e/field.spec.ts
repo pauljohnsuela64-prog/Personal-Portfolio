@@ -146,3 +146,33 @@ test('keeps the selected underline through intermediate scenes and follows manua
   await expect(field).toHaveAttribute('data-scene', 'home')
   await expect(page.locator('#home')).toBeFocused()
 })
+
+test('static artwork and navigation survive unavailable graphics APIs', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Worker', { value: undefined })
+    HTMLCanvasElement.prototype.getContext = () => null
+  })
+  await page.goto('/')
+  const field = page.locator('.cosmos-field')
+  await expect(field).toHaveAttribute('data-renderer', 'static')
+  await expect(page.locator('.grazing-light')).toBeVisible()
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Projects' }).press('Enter')
+  await expect(field).toHaveAttribute('data-scene', 'projects')
+  await expect(page.locator('#projects')).toBeFocused()
+  await expect(page.locator('#project-results article:visible')).toHaveCount(1)
+})
+
+test('turning motion off cancels outstanding graphics preparation', async ({ page }) => {
+  await page.addInitScript(() => {
+    class PendingWorker {
+      constructor() { document.documentElement.dataset.preparing = 'yes' }
+      terminate() { document.documentElement.dataset.preparing = 'no' }
+    }
+    Object.defineProperty(window, 'Worker', { value: PendingWorker })
+  })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-preparing', 'yes')
+  await page.getByRole('button', { name: 'Motion' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-preparing', 'no')
+  await expect(page.locator('.cosmos-field canvas')).toHaveCount(0)
+})

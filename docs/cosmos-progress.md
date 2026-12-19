@@ -542,3 +542,31 @@ The original post-change test completed 19/20 stress runs. In the remaining run 
 - Existing artwork, content and functionality preserved.
 - Owner approved deferral of documented performance exceptions to Phase 10.
 - Approved for Git publication and merge following successful CI verification.
+
+## Phase 10 · Performance and accessibility · 2026-12-19
+
+PR #18 merged at 310f8bc. Continued on feat/cosmos-phase-10. See [the Phase 10 audit](cosmos-phase-10.md) for the Phase 00–09 exception inventory, protocols, evidence, resource lifecycle and remaining risks.
+
+- Moved driver preparation off the input thread where supported, queued parallel shader work, reduced idle Home submissions, isolated carousel layout and restored keyboard focus across slide changes. Preserved the Grazing source, skill assets, verified content, fallback paths, navigation recovery and nebula assertions.
+- The visible WebGL context call fell from 2327 to 432 ms in single cold traces. Home draw calls changed from 83 to 42 per second. Mobile LCP was 1880/1864/1572 ms and CLS was zero. Menu peaked at 128 ms, skills at 168 ms. Project switches within 200 ms improved from 45/48 to 47/48. One first tap reached 208 ms.
+- Continuous six-scene sweeps peaked at 14.5 ms p95. The first throttled opening and About–Skills sweeps reached 26.8 and 25.9 ms. An instrumented cold desktop run reached 32.9 ms. Lighthouse performance was 67 desktop and 66 mobile, below goal. Both profiles scored 100 for accessibility, Best Practices and SEO.
+- Build, lint, privacy, 50 unit tests, 32 Chromium tests, 12 final local stress tests and five archived hashes passed. Retain the intermediate reverse-nebula timeout in the risk record. Focused Chromium, Firefox and WebKit checks passed. Six viewport accessibility checks and sampled contrast checks reported no violations. Physical-device, Safari, assistive-technology, hosted CI and field INP verification remain outstanding.
+- Review the local screenshot gallery, transition recordings and measurement files linked from the PolPol handoff. No commit, push, merge, deployment or Phase 11 work. Owner review pending.
+
+### Phase 10 final refinement · 20 December 2026 · owner review pending
+
+- Continued from the uncommitted Phase 10 build on feat/cosmos-phase-10, based on 310f8bc. Kept the SVG artwork and deferred canvas preparation until Skills approaches. Isolated initial layout, removed duplicate motion setup, shared particle calculations and kept carousel content stable. One observer helper protects Skills and Projects if observation fails. No shader, content, navigation, dependency or threshold changes.
+- The earlier 67/66 Lighthouse results lost almost all of the 30 blocking-time points and about four Speed Index points. Fresh matched runs scored 63/72 to 66/64 on desktop and 64/64 to 68/68 on mobile. The final guarded build scored 77/100 desktop and 73/69 mobile in two additional runs each. Driver timing varied widely. Accessibility, Best Practices and SEO scored 100 throughout.
+- Throttled mobile LCP peaked at 1912 ms, opening frame p95 at 18.7 ms and CLS at zero. All 36 skill actions and 46/48 carousel actions were within 200 ms. Retain the 29.4 ms mobile About–Skills sweep, 216/224 ms switches, 3764 ms first desktop LCP and 691 ms cold Projects entry. Instrumented cold runs confirmed severe stalls during driver and shader initialization. All four complete sweeps stayed within 25 ms p95.
+- Build, lint, production privacy, all 50 unit and 34 Chromium tests, focused three-engine verification and five archive hashes passed. The timed build passed 12 two-CPU navigation and nebula checks, six-width accessibility review and 140 sampled contrast states. The final guard fixed the initial three failing unit tests and a reproduced blank page when observation was rejected. See [the Phase 10 evidence and stopping point](cosmos-phase-10.md) and the local report linked in the PolPol handoff.
+- Recommend owner review before considering a worker renderer. The raster and GPU fence prototypes were excluded. Physical phones, actual Safari, assistive-technology users, field INP and hosted CI remain unverified. No commit, push, merge, deployment or Phase 11 work.
+
+### Phase 10 — Owner Acceptance
+
+- All twelve manual acceptance checks passed.
+- Performance and accessibility refinements approved.
+- Approved artwork, content and interactions preserved.
+- Owner accepts the documented remaining Lighthouse, frame timing, cold GPU startup and carousel performance exceptions.
+- Physical-device, actual Safari, field INP and assistive-technology verification limitations acknowledged.
+- Approved for Git publication and merge following successful hosted CI verification.
+- Phase 11 remains pending.

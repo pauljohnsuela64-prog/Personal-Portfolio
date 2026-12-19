@@ -29,11 +29,14 @@ export function useActiveSection() {
     // Hydration starts with a reduced-motion snapshot. Keep the actual layout
     // stable until React subscribes, including on a restored deep link.
     const off = paused || window.matchMedia(preference).matches
-    const hero = document.getElementById('home')
+    // Avoid measuring and starting a controller for the temporary server
+    // snapshot. React immediately subscribes to the browser preference.
+    if (off !== disabled) return
+    const hero = scrollY > 0 ? document.getElementById('home') : null
     const bottom = hero?.getBoundingClientRect().bottom
     root.toggleAttribute('data-motion-off', off)
     root.toggleAttribute('data-motion-on', !off)
-    if (hero && bottom !== undefined && scrollY > 0) {
+    if (hero && bottom !== undefined) {
       const shift = hero.getBoundingClientRect().bottom - bottom
       if (shift) window.scrollBy({ top: shift, behavior: 'instant' })
     }
