@@ -122,13 +122,18 @@ test('keeps the selected underline through intermediate scenes and follows manua
   await nav.evaluate(node => {
     const history: string[] = []
     new MutationObserver(() => {
-      history.push(node.querySelector('[aria-current]')?.getAttribute('href') ?? '')
+      // Sample at the actual underline change. Under load a later Playwright
+      // round trip can arrive after smooth scrolling has already finished.
+      const selected = node.querySelector('[aria-current]')
+      const scene = document.querySelector('.cosmos-field')?.getAttribute('data-scene')
+      if (selected && scene) selected.setAttribute('data-scene-at-selection', scene)
+      history.push(selected?.getAttribute('href') ?? '')
       node.dataset.changes = history.join(',')
     }).observe(node, { subtree: true, attributes: true, attributeFilter: ['aria-current'] })
   })
   await contact.click()
   await expect(contact).toHaveAttribute('aria-current', 'location')
-  await expect(field).not.toHaveAttribute('data-scene', 'contact')
+  await expect(contact).toHaveAttribute('data-scene-at-selection', /^(?!contact$)[a-z]+$/)
   await expect(field).toHaveAttribute('data-scene', 'contact')
   await expect(nav).toHaveAttribute('data-changes', '#contact')
   await page.mouse.wheel(0, -650)
@@ -137,7 +142,7 @@ test('keeps the selected underline through intermediate scenes and follows manua
   const home = nav.getByRole('link', { name: 'Home' })
   await home.press('Enter')
   await expect(home).toHaveAttribute('aria-current', 'location')
-  await expect(field).not.toHaveAttribute('data-scene', 'home')
+  await expect(home).toHaveAttribute('data-scene-at-selection', /^(?!home$)[a-z]+$/)
   await expect(field).toHaveAttribute('data-scene', 'home')
   await expect(page.locator('#home')).toBeFocused()
 })

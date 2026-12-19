@@ -1,4 +1,4 @@
-import { clamp } from './scenes'
+import { smooth } from './scenes'
 import { seedField } from './field'
 
 // A small, deterministic night-side texture. Draw once near the horizon.
@@ -40,7 +40,7 @@ export function createClosingMotion() {
     draw(scroll: number, height: number, quality: number) {
       const bottom = scroll + height
       for (const item of milestones) {
-        const p = clamp((bottom - item.top) / Math.min(270, height * .36))
+        const p = smooth((bottom - item.top) / Math.min(270, height * .36))
         const value = p.toFixed(3)
         if (value === item.value) continue
         item.value = value
@@ -51,7 +51,7 @@ export function createClosingMotion() {
         painted = true
         paintSurface(surface, quality)
       }
-      const rise = clamp((bottom - horizonTop) / Math.min(320, height * .36))
+      const rise = smooth((bottom - horizonTop) / Math.min(320, height * .36))
       const value = rise.toFixed(3)
       if (value === lastRise) return
       lastRise = value

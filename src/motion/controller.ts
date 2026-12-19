@@ -24,6 +24,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
   let velocity = 0
   let active = ''
   let destination = ''
+  let keyboardArrival = false
   let quality = window.innerWidth < 700 ? .8 : 1
   let slow = 0
   let fast = 0
@@ -62,7 +63,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     const delta = Math.min(gap || 16, 50) / 1000
     previous = now
     elapsed += delta
-    const scene = locateScene(starts, scrollY, end)
+    const scene = locateScene(starts, scrollY, end, innerHeight)
     if (scene.active === destination) destination = ''
     if (scene.active !== active) {
       active = scene.active
@@ -86,7 +87,8 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     renderer ??= createRenderer(host, schedule)
 
     // During the mobile crossfade, intermittent late frames also signal pressure.
-    const crossing = innerWidth <= 700 && (scene.active === 'about' || scene.active === 'skills')
+    const phone = innerWidth <= 700
+    const crossing = phone && (scene.active === 'home' || scene.active === 'about' || scene.active === 'skills')
     slow = gap > 25 ? slow + 1 : crossing ? Math.max(0, slow - .25) : 0
     fast = gap > 0 && gap < 19 ? fast + 1 : 0
     if (slow >= (crossing ? 4 : 8) || fast >= 120) {
@@ -97,16 +99,18 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     pointer.x += (target.x - pointer.x) * ease
     pointer.y += (target.y - pointer.y) * ease
     const travel = (scrollY - lastScroll) / (innerHeight * Math.max(delta, .016))
+    // Reverse trails with the gesture, without carrying momentum the wrong way.
+    if (travel * velocity < 0) velocity = 0
     velocity += (clamp(travel, -1, 1) - velocity) * ease
     lastScroll = scrollY
     const moving = Math.abs(velocity) + Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > .002
     if (host.dataset.renderer === 'static') return
     schedule()
     // Keep input and scene tracking at display cadence. Avoid queuing full-screen
-    // passes faster than 90 Hz, and let passive clouds drift at 30 Hz.
+    // passes faster than 60 Hz on phones or 90 Hz elsewhere.
     const idle = scene.active === 'about' ? 32 : 50
     const atlasVisible = scene.active === 'skills' || (scene.active === 'about' && starts[skillsIndex] - scrollY < innerHeight)
-    const interval = moving || scene.active === 'home' ? (atlasVisible && innerWidth <= 700 ? 15 : 11) : idle
+    const interval = moving || scene.active === 'home' ? (phone ? 16 : 11) : idle
     if (drawn && now - drawn < interval && !needsLayout) return
     if (heading && surname && scene.active === 'home') {
       const p = scene.progress
@@ -126,7 +130,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
       // Release the full slide layer once a phone finishes the transition.
       const transform = width <= 700 && entry === 0
         ? ''
-        : `translate3d(${drift.toFixed(1)}px,${(entry * entry * 64).toFixed(1)}px,0)`
+        : `translate3d(${drift.toFixed(1)}px,${(entry * entry * Math.min(64, height * .07)).toFixed(1)}px,0)`
       if (transform !== stageTransform) {
         stage.style.transform = transform
         stageTransform = transform
@@ -164,11 +168,24 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
     if (!link || link.target || link.hasAttribute('download')) return
     const id = link.hash.slice(1)
     if (!scenes.some(scene => scene.id === id)) return
+    keyboardArrival = event.detail === 0
     destination = id
     onScene(id)
     schedule()
   }, { signal })
 
+  // Focusing a sticky link can start a scroll that finishes short of the
+  // subsequent keyboard fragment navigation. Resume once, only while owned.
+  document.addEventListener('scrollend', () => {
+    if (!destination || !keyboardArrival || location.hash !== '#' + destination) return
+    const targetSection = document.getElementById(destination)
+    if (!targetSection || document.activeElement !== targetSection) return
+    keyboardArrival = false
+    if (dirty) measure()
+    if (locateScene(starts, scrollY, end, innerHeight).active !== destination) {
+      targetSection.scrollIntoView({ block: 'start' })
+    }
+  }, { signal })
   window.addEventListener('wheel', resumeTracking, { passive: true, signal })
   window.addEventListener('touchmove', resumeTracking, { passive: true, signal })
   window.addEventListener('pointerdown', event => {
@@ -199,6 +216,7 @@ export function startMotion(host: HTMLElement, reduced: boolean, onScene: (id: s
       target.y = clamp(event.clientY / innerHeight * 2 - 1, -1, 1)
       schedule()
     }, { passive: true, signal })
+    window.addEventListener('blur', resetPointer, { signal })
     document.addEventListener('pointerleave', resetPointer, { signal })
     window.addEventListener('pointercancel', resetPointer, { signal })
     window.addEventListener('pointerup', event => {

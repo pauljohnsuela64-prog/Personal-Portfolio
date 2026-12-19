@@ -29,3 +29,17 @@ it('joins scene colors continuously', () => {
   environment({ ...frame, mix: 1 }).forEach((channel, i) =>
     expect(channel).toBeCloseTo(environment({ ...frame, active: 'about' })[i]))
 })
+
+it('blends every scene boundary continuously in either direction on short and tall screens', () => {
+  const starts = [0, 730, 1600, 3500, 5170, 6200]
+  for (const height of [480, 900]) {
+    const tone = (y: number) => environment({ ...frame, ...locateScene(starts, y, 6400, height) })
+    for (const edge of starts.slice(1)) {
+      const positions = [edge - 130, edge - .01, edge, edge + 1]
+      const forward = positions.map(tone)
+      expect(forward[0]).not.toEqual(forward[2])
+      forward[1].forEach((value, index) => expect(value).toBeCloseTo(forward[2][index], 6))
+      expect(positions.reverse().map(tone).reverse()).toEqual(forward)
+    }
+  }
+})

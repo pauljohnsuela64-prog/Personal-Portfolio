@@ -1,9 +1,4 @@
-import { clamp, type MotionFrame } from './scenes'
-
-function smooth(t: number) {
-  const x = clamp(t)
-  return x * x * (3 - 2 * x)
-}
+import { smooth, type MotionFrame } from './scenes'
 
 // Keep the approved exit curve. The two full-screen passes never overlap.
 export function atmosphere({ active, width, progress }: Pick<MotionFrame, 'active' | 'width' | 'progress'>) {

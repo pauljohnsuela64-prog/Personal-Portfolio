@@ -1,4 +1,4 @@
-import { clamp } from './scenes'
+import { smooth } from './scenes'
 
 // Geometry follows scroll directly so reversing never waits for a timeline.
 export function createAtlasMotion() {
@@ -22,7 +22,7 @@ export function createAtlasMotion() {
         // so a returning figure resumes at exactly the current phase.
         if (mobile && (figure.top > scroll + height + 64 || figure.bottom < scroll - 64)) return
         const { svg, line } = figure
-        const reveal = clamp((progress - i * .045) / .74)
+        const reveal = smooth((progress - i * .045) / .74)
         const angle = time * .38 + i * 2.4
         const depth = mobile ? 0 : 4 + i % 3 * 4
         const dx = depth * x + Math.cos(angle) * 3

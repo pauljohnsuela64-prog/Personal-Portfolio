@@ -505,3 +505,40 @@ Evidence is saved locally in ci17 under the COSMOS visualization folder. Hosted 
 Three desktop and three 4× CPU-throttled mobile samples recorded desktop p95 frame intervals of 12.4/9.1/11.8 ms and mobile 12.1/16.7/22.8 ms. Mobile LCP was 2312/2316/2340 ms, menu interactions peaked at 120 ms and CLS was zero. Desktop LCP was 3660/488/368 ms including cold startup. No new axe violations, overflow or page errors in the samples. Existing Phase 10 exceptions remain open.
 
 **Review gate.** Local evidence in the nav17 folder referenced by the workspace handoff. Hosted CI still describes 5c6a587. Inspect the pending diff before publication and check the new head separately after authorization. If line 141 recurs, capture wheel, Enter, scrollend, hash, scroll position and frame timing on the failing run. No Phase 09 work.
+
+## Phase 09 · Seamless transitions and interaction polish · 2026-12-19
+
+The local handoff still described the uncommitted PR #17 fix. Git showed clean main at d35a979 with 5c6a587 and 4a72b5b merged. No Phase 09 changes, separate checkout, branch or stash were present. Continued from the merged state. No content, shaders, assets, dependencies or CI settings changed.
+
+### Motion and interactions
+
+The scene controller now bounds each colour crossfade to the last half of a section or 55% of the viewport, whichever is shorter. The existing smooth curve keeps colour continuous at all five boundaries. Constellations, timeline nodes and sunrise use that same easing function on absolute scroll positions. The original Grazing and nebula curves are intact. Project entry travel scales down on short screens. Trails shed old momentum on direction changes, pointer drift recentres on blur and controls give brief press feedback with motion enabled. Native scrolling and existing reduced-motion overrides remain in place.
+
+### Keyboard arrival
+
+One of 20 baseline runs on two logical CPUs captured the missed Home arrival. The wheel ended at 4309 ms (4082 px). Header focus at 4758 ms preceded scrolling at 4785 ms and Enter at 4800 ms. Focus and the URL reached Home, but Chromium emitted scrollend at 5165 ms at 3710 px in Projects. This establishes an incomplete native scroll overlapping focus movement. It does not establish an internal Chromium cause.
+
+A keyboard-style activation can now resume its native scroll once at scrollend if the requested section still owns focus, matches the fragment and has not been reached. The existing interruption handlers cancel ownership. A controlled Chromium check stopped navigation at 3700 px. Without input it corrected once to 0 px. With a wheel signal it stayed at 3700 px with zero corrections. Browsers without scrollend retain native behaviour.
+
+The original post-change test completed 19/20 stress runs. In the remaining run the field was already Home at the intermediate check (old line 140). The browser test now records the scene during the aria-current mutation and requires a present, different scene at selection for both Contact and Home. It still checks Contact-only history, manual interruption, actual arrival and Home focus. No timeouts or retries changed.
+
+### Verification and limits
+
+- Final local production build, lint, privacy, 50 unit tests and 29 two-worker Chromium regressions passed. Five archived files matched SHA-256. The revised focused test passed 20/20 on two logical CPUs before the phone scheduling and shader adjustments. Keyboard and touch rapid navigation, PageUp and both motion preferences passed 4/4. The final automatic accessibility checks reported no axe violations or overflow. No physical phone, Safari, field INP or hosted CI was tested.
+- Reviewed all six scenes at 1440×900, 768×1024, 390×844 and 320×700. The final anchor sweep passed forwards and backwards at each width. The local review gallery links 24 screenshots.
+- Opening benchmark in Chrome with disabled cache, 4× mobile CPU slowdown, 150 ms network latency and 200 kB/s download. The previous Phase 08 navigation check recorded mobile LCP 2312/2316/2340 ms, mobile p95 12.1/16.7/22.8 ms and Menu up to 120 ms. These are historical samples on the same machine, not paired trials.
+- Initial Phase 09 mobile LCP reached 2504 ms and frame p95 28.2 ms. A second batch peaked at 2372 ms and 28.3 ms. Mobile now spaces GPU submissions at least 16 ms apart during motion except layout refreshes and extends the existing pressure response to Home. Input and scene tracking still run at display cadence.
+- The first scheduling adjustment produced mobile p95 of 25.8/21.3/18.2 ms. One cold desktop sweep missed Skills in the frame samples. Instrumentation identified a 2676 ms WebGL context creation at Home and a 1760 ms blocking shader status query during the first nebula transition. Browsers offering KHR_parallel_shader_compile now begin nebula preparation on the first draw and poll readiness in the existing controller. Stars keep rendering while it compiles. A separate Chromium check with the extension disabled passed the existing nebula appearance and reverse-scroll test via the on-demand path. Context disposal releases a pending program too. The repeat trace showed no long nebula status query, but cold WebGL context creation still took 2261 ms. It remains possible to see stars before the gas is ready.
+- Final 7.5-second continuous sweeps included all six scenes in both directions. Desktop p95 was 14.6/14.5 ms and phone 13.6/13.6 ms. These percentiles can conceal individual cold stalls.
+- Final opening desktop LCP 3476/392/400 ms, desktop p95 14.5/14.5/14.5 ms. Mobile LCP 2528/2464/2400 ms, p95 24.8/18.2/18.2 ms, Menu 144/128/136 ms and CLS zero. The coldest mobile sample missed the 2500 ms target by 28 ms. Its paragraph appeared with first contentful paint. This is a lab interaction sample, not field INP.
+
+**Owner review pending.** Keep existing Phase 10 exceptions including intermittent CI and performance outliers. The workspace handoff links the local gallery and evidence. The parallel folder contains final-build results. No publication or Phase 10 work.
+
+### Phase 09 — Owner Acceptance
+
+- All eleven manual acceptance checks passed.
+- Seamless six-scene transitions and interaction polish approved.
+- Keyboard Home navigation recovery approved.
+- Existing artwork, content and functionality preserved.
+- Owner approved deferral of documented performance exceptions to Phase 10.
+- Approved for Git publication and merge following successful CI verification.

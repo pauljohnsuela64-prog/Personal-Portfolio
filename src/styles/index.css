@@ -321,3 +321,13 @@ h2 { margin: 0; font: clamp(2.25rem, 5vw, 5rem)/1.05 var(--display); letter-spac
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-off]) :is(.project-controls > button, .horizon-copy .button, .site-header button) {
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 140ms ease-out;
+  }
+  html:not([data-motion-off]) :is(.button, .project-controls > button, .site-header button):active {
+    transform: translateY(1px);
+  }
+  .project-stops button::after { transition: background-color 160ms ease-out, height 140ms ease-out; }
+}
