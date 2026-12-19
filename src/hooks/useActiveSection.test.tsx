@@ -142,3 +142,30 @@ it('releases a pending selection if history restores a different fragment', () =
     history.replaceState(null, '', original)
   }
 })
+
+it.each(['missed', 'interrupted', 'arrived'])('handles a %s keyboard landing on Home', outcome => {
+  tops.about = 100
+  render(<App />)
+  flush()
+  const nav = within(screen.getByRole('navigation', { name: 'Primary' }))
+  const home = document.getElementById('home')!
+  const original = location.href
+  const scroll = vi.fn()
+  home.scrollIntoView = scroll
+  try {
+    fireEvent.click(nav.getByRole('link', { name: 'Home' }), { detail: 0 })
+    history.replaceState(null, '', '#home')
+    home.focus()
+    if (outcome === 'interrupted') fireEvent.wheel(window)
+    if (outcome === 'arrived') {
+      tops.about = 900
+      fireEvent.scroll(window)
+    }
+    flush()
+    fireEvent(document, new Event('scrollend'))
+    fireEvent(document, new Event('scrollend'))
+    expect(scroll).toHaveBeenCalledTimes(outcome === 'missed' ? 1 : 0)
+  } finally {
+    history.replaceState(null, '', original)
+  }
+})

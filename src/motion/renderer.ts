@@ -10,7 +10,7 @@ function createGL(canvas: HTMLCanvasElement, data: Float32Array) {
   return createPasses(gl, canvas, data)
 }
 
-function link(gl: WebGL2RenderingContext, vertex: string, pixel: string) {
+function beginLink(gl: WebGL2RenderingContext, vertex: string, pixel: string) {
   const program = gl.createProgram()
   if (!program) return
   const attach = (type: number, source: string) => {
@@ -24,8 +24,17 @@ function link(gl: WebGL2RenderingContext, vertex: string, pixel: string) {
   attach(gl.VERTEX_SHADER, vertex)
   attach(gl.FRAGMENT_SHADER, pixel)
   gl.linkProgram(program)
+  return program
+}
+
+function finishLink(gl: WebGL2RenderingContext, program: WebGLProgram | undefined) {
+  if (!program) return
   if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program
   gl.deleteProgram(program)
+}
+
+function link(gl: WebGL2RenderingContext, vertex: string, pixel: string) {
+  return finishLink(gl, beginLink(gl, vertex, pixel))
 }
 
 function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, data: Float32Array) {
@@ -99,9 +108,18 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   const view = gl.getUniformLocation(horizon, 'view')
   const motion = gl.getUniformLocation(horizon, 'motion')
-  // Compile only on the journey to About, after the first hero paint.
+  // Start on the first draw. Poll on the existing loop so a cold shader
+  // cannot block scrolling while the browser compiles it in parallel.
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  let pending: WebGLProgram | undefined
   function prepareClouds() {
-    const pass = link(gl, triangle, clouds)
+    if (parallel) {
+      pending ??= beginLink(gl, triangle, clouds)
+      if (!pending) return null
+      if (!gl.getProgramParameter(pending, parallel.COMPLETION_STATUS_KHR)) return
+    }
+    const pass = pending ? finishLink(gl, pending) : link(gl, triangle, clouds)
+    pending = undefined
     if (!pass) return null
     return { pass, view: gl.getUniformLocation(pass, 'view'), drift: gl.getUniformLocation(pass, 'drift') }
   }
@@ -125,7 +143,9 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
       const p = frame.active === 'home' ? frame.progress : 1
       const light = atmosphere(frame)
       const mix = 1 - light.horizon
-      if (gas === undefined && (light.nebula || (frame.active === 'home' && p > .3))) gas = prepareClouds()
+      if (gas === undefined && (parallel || light.nebula || (frame.active === 'home' && p > .3))) {
+        gas = prepareClouds()
+      }
       const mobile = width <= 700
       const x = width * (mobile ? .58 : .747) + pointer.x * 14 - p * width * .045
       const y = height * (mobile ? .712 : .505) + pointer.y * 12 - p * height * .055
@@ -139,7 +159,7 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
         gl.uniform4f(motion, radius * scale, elapsed * .72 + p * 4, .285 + .13 * p - pointer.y * .075, p)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
       }
-      if (light.nebula) {
+      if (light.nebula && gas !== undefined) {
         if (!gas) return false
         gl.useProgram(gas.pass)
         gl.blendColor(0, 0, 0, light.nebula)
@@ -160,6 +180,7 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
     },
     dispose() {
       gl.deleteBuffer(buffer)
+      if (pending) gl.deleteProgram(pending)
       if (gas) gl.deleteProgram(gas.pass)
       gl.deleteTexture(grain)
       gl.deleteProgram(horizon)
