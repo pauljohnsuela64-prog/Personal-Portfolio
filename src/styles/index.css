@@ -113,6 +113,8 @@ nav a { display: flex; align-items: center; min-height: 44px; color: var(--muted
 .cosmos-field[data-renderer="webgl2"] ~ main .grazing-light { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion-off]) { --hero-travel: 210svh; }
+  /* Composite the temporary light separately from the opening text. */
+  html:not([data-motion-off]) .grazing-light { contain: layout style; will-change: transform; }
 }
 html[data-motion-on] { --hero-travel: 210svh; }
 @media (min-height: 44rem) {
@@ -282,13 +284,11 @@ html[data-motion-off] .discovery::before, .cosmos-field[data-renderer="static"] 
 }
 
 
-/* Skip offscreen layout during the initial mobile paint. Hydration restores
+/* Skip offscreen layout during the initial paint. Hydration restores
    natural sizes before the controller measures section anchors. */
-@media (max-width: 700px) {
-  html:not([data-motion-on], [data-motion-off], :has(:target)) :is(.portfolio-section, .site-footer) {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 100svh;
-  }
+html:not([data-motion-on], [data-motion-off], :has(:target)) :is(.portfolio-section, .atlas, .site-footer) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 100svh;
 }
 .portfolio-section { padding-block: var(--space-section); border-bottom: 1px solid var(--border); }
 .section-heading { display: flex; align-items: baseline; gap: 1.25rem; margin-bottom: 1.75rem; }
@@ -329,5 +329,5 @@ h2 { margin: 0; font: clamp(2.25rem, 5vw, 5rem)/1.05 var(--display); letter-spac
   html:not([data-motion-off]) :is(.button, .project-controls > button, .site-header button):active {
     transform: translateY(1px);
   }
-  .project-stops button::after { transition: background-color 160ms ease-out, height 140ms ease-out; }
+  .project-stops button::after { transition: background-color 160ms ease-out, transform 140ms ease-out; }
 }

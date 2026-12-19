@@ -38,7 +38,7 @@ function link(gl: WebGL2RenderingContext, vertex: string, pixel: string) {
 }
 
 function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, data: Float32Array) {
-  const program = link(gl, `#version 300 es
+  const program = beginLink(gl, `#version 300 es
     layout(location=0) in vec4 particle;
     layout(location=1) in vec2 light;
     uniform vec3 viewport;
@@ -79,22 +79,49 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
       color = vec4(tint, 1.) * (sprite.y * falloff * sprite.w);
     }`)
   if (!program) return
-  const buffer = gl.createBuffer()
-  if (!buffer) {
-    gl.deleteBuffer(buffer)
+  const triangle = `#version 300 es
+    void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`
+  const horizon = beginLink(gl, triangle, fragment)
+  if (!horizon) {
     gl.deleteProgram(program)
     return
   }
-  // Same full-screen triangle and repeat-wrapped RG noise as the approved study.
-  const triangle = `#version 300 es
-    void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`
-  const horizon = link(gl, triangle, fragment)
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  // Queue the nebula alongside the star and horizon programs on supporting drivers.
+  const cloudProgram = parallel ? beginLink(gl, triangle, clouds) : undefined
+  let passes: ReturnType<typeof bindPasses>
+  return {
+    draw(frame: MotionFrame, count: number, scale: number, rgb: number[]) {
+      if (!passes) {
+        // Asking for LINK_STATUS or uniforms before completion stalls the input thread.
+        if (parallel && (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) ||
+          !gl.getProgramParameter(horizon, parallel.COMPLETION_STATUS_KHR))) return 'pending' as const
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS) ||
+            !gl.getProgramParameter(horizon, gl.LINK_STATUS)) return false
+        passes = bindPasses(gl, canvas, data, program, horizon, triangle, parallel, cloudProgram)
+        if (!passes) return false
+      }
+      return passes.draw(frame, count, scale, rgb)
+    },
+    dispose() {
+      if (!passes && cloudProgram) gl.deleteProgram(cloudProgram)
+      passes?.dispose()
+      gl.useProgram(null)
+      gl.deleteProgram(horizon)
+      gl.deleteProgram(program)
+      if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext()
+    },
+  }
+}
+
+function bindPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, data: Float32Array,
+  program: WebGLProgram, horizon: WebGLProgram, triangle: string, parallel: KHR_parallel_shader_compile | null,
+  cloudProgram: WebGLProgram | undefined) {
+  const buffer = gl.createBuffer()
+  if (!buffer) return
   const grain = gl.createTexture()
-  if (!horizon || !grain) {
+  if (!grain) {
     gl.deleteBuffer(buffer)
-    gl.deleteProgram(program)
-    gl.deleteProgram(horizon ?? null)
-    gl.deleteTexture(grain)
     return
   }
   const noise = new Uint8Array(256 * 256 * 2)
@@ -108,13 +135,9 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   const view = gl.getUniformLocation(horizon, 'view')
   const motion = gl.getUniformLocation(horizon, 'motion')
-  // Start on the first draw. Poll on the existing loop so a cold shader
-  // cannot block scrolling while the browser compiles it in parallel.
-  const parallel = gl.getExtension('KHR_parallel_shader_compile')
-  let pending: WebGLProgram | undefined
+  let pending = cloudProgram
   function prepareClouds() {
     if (parallel) {
-      pending ??= beginLink(gl, triangle, clouds)
       if (!pending) return null
       if (!gl.getProgramParameter(pending, parallel.COMPLETION_STATUS_KHR)) return
     }
@@ -183,10 +206,6 @@ function createPasses(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, dat
       if (pending) gl.deleteProgram(pending)
       if (gas) gl.deleteProgram(gas.pass)
       gl.deleteTexture(grain)
-      gl.deleteProgram(horizon)
-      gl.useProgram(null)
-      gl.deleteProgram(program)
-      if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
   }
 }
@@ -240,7 +259,7 @@ export function createRenderer(host: HTMLElement, invalidate: () => void): Rende
   }
   if (gpu) {
     host.replaceChildren(canvas)
-    host.dataset.renderer = 'webgl2'
+    host.dataset.renderer = 'preparing'
     canvas.addEventListener('webglcontextlost', switchToCanvas)
   } else if (typeof CanvasRenderingContext2D !== 'undefined') switchToCanvas()
   else host.dataset.renderer = 'static'
@@ -260,9 +279,11 @@ export function createRenderer(host: HTMLElement, invalidate: () => void): Rende
       const onlyHorizon = gpu && frame.active === 'home' && frame.progress === 0
       const count = onlyHorizon ? field.countFor(frame) : field.update(frame)
       const rgb = environment(frame)
-      if (gpu && gpu.draw(frame, count, scale, rgb) === false) {
-        switchToCanvas()
-        return
+      if (gpu) {
+        const result = gpu.draw(frame, count, scale, rgb)
+        if (result === 'pending') return
+        if (result === false) return switchToCanvas()
+        if (host.dataset.renderer !== 'webgl2') host.dataset.renderer = 'webgl2'
       }
       if (cpu) drawCanvas(cpu, frame, field.data, count, scale, rgb)
       if (host.dataset.particles !== String(count)) host.dataset.particles = String(count)

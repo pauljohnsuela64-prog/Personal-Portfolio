@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { observeApproach } from './observeApproach'
 import { skillGroups } from '../content/skills'
 
 // Each trail visits the stars in drawing order. Repeated indices branch the trail.
@@ -41,30 +42,45 @@ const markIds: Record<string, string> = {
   'AI automation': 'automation', 'Cloud computing': 'cloud',
 }
 
-// Rasterize each framework once, outside the selection handler. The source
-// remains visible if the browser cannot create a 2D context.
-function FrameworkMark({ id }: { id: string }) {
-  const image = useRef<HTMLImageElement>(null)
-  const preview = useRef<HTMLCanvasElement>(null)
+// Keep SVGs available immediately. Rasterize once on approach, away from
+// both the opening GPU work and the first Frameworks selection.
+function useFrameworkPreviews() {
+  const section = useRef<HTMLElement>(null)
   useEffect(() => {
-    const source = image.current!
-    const canvas = preview.current!
-    const paint = () => {
-      const ctx = canvas.getContext('2d', { willReadFrequently: true })
-      if (!ctx || !source.naturalWidth) return
-      canvas.height = Math.round(canvas.width * source.naturalHeight / source.naturalWidth)
-      ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
-      source.hidden = true
-      canvas.hidden = false
+    const node = section.current
+    if (!node) return
+    const events = new AbortController()
+    const prepare = () => {
+      node.querySelectorAll('.framework-mark').forEach(mark => {
+        const source = mark.querySelector('img')!
+        const canvas = mark.querySelector('canvas')!
+        const paint = () => {
+          const ctx = canvas.getContext('2d', { willReadFrequently: true })
+          if (!ctx || !source.naturalWidth) return
+          canvas.height = Math.round(canvas.width * source.naturalHeight / source.naturalWidth)
+          ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
+          source.hidden = true
+          canvas.hidden = false
+        }
+        if (source.complete) paint()
+        else source.addEventListener('load', paint, { once: true, signal: events.signal })
+      })
     }
-    if (source.complete) paint()
-    else source.addEventListener('load', paint, { once: true })
-    return () => source.removeEventListener('load', paint)
+    const disconnect = observeApproach(node, '600px 0px', prepare)
+    if (!disconnect) prepare()
+    return () => {
+      disconnect?.()
+      events.abort()
+    }
   }, [])
+  return section
+}
+
+function FrameworkMark({ id }: { id: string }) {
   return (
     <span className="framework-mark" data-mark={id} aria-hidden="true">
-      <img ref={image} src={`/skills/${id}.svg`} fetchPriority="low" alt="" />
-      <canvas hidden ref={preview} width={id === 'phaser' ? 256 : 128} />
+      <img src={`/skills/${id}.svg`} fetchPriority="low" alt="" />
+      <canvas hidden width={id === 'phaser' ? 256 : 128} />
     </span>
   )
 }
@@ -88,11 +104,12 @@ const entries = skillGroups.map(group => (
 ))
 
 export function Skills() {
+  const section = useFrameworkPreviews()
   const [selected, select] = useState(0)
   const [preview, show] = useState<number | null>(null)
   const current = preview ?? selected
   return (
-    <section id="skills" className="atlas" aria-labelledby="skills-heading" tabIndex={-1}>
+    <section ref={section} id="skills" className="atlas" aria-labelledby="skills-heading" tabIndex={-1}>
       <div className="atlas-title">
         <p>03 &nbsp; / &nbsp; Stellar atlas</p>
         <h2 id="skills-heading">Technical <em>Skills</em></h2>

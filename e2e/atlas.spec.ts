@@ -30,6 +30,29 @@ test('atlas previews, pins and traverses the verified groups', async ({ page }) 
   await expect(page.locator('.sky svg').first()).toHaveCSS('transform', 'none')
 })
 
+test('framework canvases wait for the atlas and prepare before selection', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.cosmos-field')).toHaveAttribute('data-scene', 'home')
+  const count = skillGroups[2].items.length
+  await expect(page.locator('.framework-mark canvas[hidden]')).toHaveCount(count)
+  await page.locator('#skills').evaluate(node => node.scrollIntoView({ behavior: 'instant' }))
+  await expect(page.locator('.framework-mark canvas:not([hidden])')).toHaveCount(count)
+  await expect(page.locator('#skill-details .in-view h3')).toHaveText(skillGroups[0].name)
+})
+
+test('previews and project controls survive rejected observation', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'IntersectionObserver', { value: class {
+      observe() { throw new Error('Observation unavailable') }
+      disconnect() {}
+    } })
+  })
+  await page.goto('/#skills')
+  await expect(page.locator('.framework-mark canvas:not([hidden])')).toHaveCount(skillGroups[2].items.length)
+  await page.getByRole('button', { name: 'Next project' }).click()
+  await expect(page.locator('.project-controls [role=status] strong')).toHaveText('02')
+})
+
 test('framework previews have pixels before first activation and retain the SVG fallback', async ({ page }) => {
   await page.goto('/#skills')
   const previews = page.locator('.framework-mark canvas')

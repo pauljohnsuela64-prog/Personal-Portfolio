@@ -125,3 +125,15 @@ test('static markup keeps every case study readable', async ({ browser, baseURL 
   await expect(page.locator('.project-controls')).toBeHidden()
   await page.close()
 })
+
+test('arrow navigation from a case study link preserves visible keyboard focus', async ({ page }) => {
+  await page.goto('/#projects')
+  const slide = page.locator('#project-results article:visible')
+  const first = await slide.getByRole('heading').innerText()
+  await slide.getByRole('link').first().press('ArrowRight')
+  await expect(slide.getByRole('heading')).not.toHaveText(first)
+  await expect(slide.getByRole('heading')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(slide.getByRole('heading')).toHaveText(first)
+  await expect(slide.getByRole('heading')).toBeFocused()
+})

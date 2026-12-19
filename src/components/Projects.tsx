@@ -1,19 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { observeApproach } from './observeApproach'
 import { projects, projectCategories, type Project } from '../content/projects'
 import { ButtonLink } from './Button'
 import '../styles/showcase.css'
 
 const number = (n: number) => String(n).padStart(2, '0')
 
-function ProjectSlide({ project, active }: { project: Project; active: boolean }) {
+// Selection only changes the article. Keep its image, links and copy stable.
+const ProjectContent = memo(function ProjectContent({ project }: { project: Project }) {
   const [failed, setFailed] = useState(false)
   const shot = project.screenshot
   const heading = 'title-' + project.id
   return (
-    <article className="project-slide" data-active={active} aria-labelledby={heading}>
+    <>
       <div className="project-title">
         <p className="project-label">{project.category}</p>
-        <h3 id={heading}>{project.name}</h3>
+        <h3 id={heading} tabIndex={-1}>{project.name}</h3>
       </div>
       <figure>
         <div className="project-screen">
@@ -40,9 +42,9 @@ function ProjectSlide({ project, active }: { project: Project; active: boolean }
         </div>
         <p className="project-limit">{project.limitation}</p>
       </div>
-    </article>
+    </>
   )
-}
+})
 
 export function Projects() {
   const [category, setCategory] = useState<string>('All')
@@ -53,25 +55,28 @@ export function Projects() {
   const current = visible[index]
   const stage = useRef<HTMLDivElement>(null)
 
+  const focusSlide = useRef(false)
+  useLayoutEffect(() => {
+    if (!focusSlide.current) return
+    focusSlide.current = false
+    stage.current?.querySelector<HTMLElement>('[data-active=true] h3')?.focus()
+  }, [current])
+
   // Keep image decoding out of startup and the click handler. Only prepare
   // adjacent slides when the project stage approaches the viewport.
   useEffect(() => {
     const node = stage.current
-    if (!node || typeof IntersectionObserver === 'undefined') return
+    if (!node) return
     const slides = node.children
     if (slides.length < 2 || typeof HTMLImageElement.prototype.decode !== 'function') return
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return
-      observer.disconnect()
+    return observeApproach(node, '100% 0px', () => {
       for (const step of new Set([1, slides.length - 1])) {
         const image = slides[(index + step) % slides.length].querySelector('img')
         if (!image) continue
         image.loading = 'eager'
         void image.decode().catch(() => {}) // The slide handles load failures.
       }
-    }, { rootMargin: '320px' })
-    observer.observe(node)
-    return () => observer.disconnect()
+    })
   }, [category, index])
   useEffect(() => {
     function restore() {
@@ -101,6 +106,7 @@ export function Projects() {
         if (event.target instanceof HTMLSelectElement || event.altKey || event.ctrlKey || event.metaKey) return
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault()
+          focusSlide.current = visible.length > 1 && !!stage.current?.contains(document.activeElement)
           move(event.key === 'ArrowLeft' ? -1 : 1)
         }
       }}>
@@ -124,7 +130,12 @@ export function Projects() {
           const dy = changedTouches[0].clientY - start.y
           if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.6)) move(dx < 0 ? 1 : -1)
         }}>
-        {visible.map(project => <ProjectSlide key={project.id} project={project} active={project === current} />)}
+        {visible.map(project => (
+          <article key={project.id} className="project-slide" data-active={project === current}
+            aria-labelledby={'title-' + project.id}>
+            <ProjectContent project={project} />
+          </article>
+        ))}
       </div>
       <div className="project-controls">
         <button aria-label="Previous project" disabled={visible.length === 1} onClick={() => move(-1)}><span aria-hidden="true">←</span> Previous</button>
